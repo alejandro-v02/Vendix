@@ -1,0 +1,31 @@
+# Plan de trabajo
+
+12 semanas, del 15 de diciembre de 2026 al 8 de marzo de 2027.
+
+| Semana | Fechas | Fase | Resultado esperado |
+|---|---|---|---|
+| 1 | 15–21 dic | Fundación | Infraestructura funcionando |
+| 2–3 | 22 dic – 4 ene | Autenticación y multiempresa | Crear negocios y acceder de forma segura |
+| 4–5 | 5–18 ene | Productos e inventario | Inventario funcional |
+| 6–7 | 19 ene – 1 feb | Operaciones comerciales | Ventas, compras, clientes y gastos |
+| 8–9 | 2–15 feb | Analítica y catálogo | Reportes, exportaciones y tienda pública |
+| 10 | 16–22 feb | Comercialización | Planes, suscripciones y panel global |
+| 11–12 | 23 feb – 8 mar | Pruebas y lanzamiento | Primera versión publicada |
+
+## Semana 1
+
+| Día | Trabajo |
+|---|---|
+| 1 | Repositorio, Angular, NestJS, Docker, PostgreSQL y migración inicial |
+| 2 | Documentación |
+| 3 | Validación de variables de entorno, manejo de errores y pruebas |
+| 4 | Angular Material, paleta y temas claro y oscuro |
+| 5 | Layout liquid glass: menú lateral y barra superior |
+| 6 | Componentes compartidos y estados de carga y vacíos |
+| 7 | Conexión del frontend con la API y cierre de la fase |
+
+## Reglas
+
+- No se avanza de fase con errores pendientes.
+- Una funcionalidad está terminada solo si está implementada y probada.
+- El avance se registra en [PROGRESS.md](PROGRESS.md).
