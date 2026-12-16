@@ -22,6 +22,11 @@ describe('Health (e2e)', () => {
     expect(res.body).toMatchObject({ status: 'ok', database: 'up' });
   });
 
+  it('una ruta inexistente responde con el formato de error común', async () => {
+    const res = await request(app.getHttpServer()).get('/api/no-existe').expect(404);
+    expect(res.body).toMatchObject({ statusCode: 404, path: '/api/no-existe' });
+  });
+
   afterAll(async () => {
     await app.close();
   });

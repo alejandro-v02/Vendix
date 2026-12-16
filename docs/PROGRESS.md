@@ -16,9 +16,9 @@
 ## Semana 1, día 3 (adelantado)
 
 - La API no arranca si falta o está mal una variable de entorno (3 pruebas unitarias).
+- Errores con formato único y sin detalles internos (2 pruebas unitarias y 1 e2e).
 
 ## Pendiente
 
-- Manejo centralizado de errores y pruebas unitarias del backend.
 - Reemplazar la pantalla de bienvenida de Angular.
 - Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
