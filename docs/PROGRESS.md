@@ -13,9 +13,12 @@
 - Corregido: la prueba e2e de la plantilla fallaba; ahora prueba el health check.
 - Probado: e2e del backend (1/1), pruebas del frontend (2/2) y build del frontend.
 
+## Semana 1, día 3 (adelantado)
+
+- La API no arranca si falta o está mal una variable de entorno (3 pruebas unitarias).
+
 ## Pendiente
 
-- Validar las variables de entorno al arrancar.
 - Manejo centralizado de errores y pruebas unitarias del backend.
 - Reemplazar la pantalla de bienvenida de Angular.
 - Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
