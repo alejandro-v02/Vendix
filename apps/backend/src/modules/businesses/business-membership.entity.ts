@@ -16,10 +16,10 @@ export class BusinessMembership extends BaseEntity {
   @Column({ type: 'uuid', name: 'user_id' })
   userId!: string;
 
+  @Index('idx_membership_business')
   @Column({ type: 'uuid', name: 'business_id' })
   businessId!: string;
 
-  @Index('idx_membership_business')
   @Column({ type: 'enum', enum: BusinessRole, default: BusinessRole.EMPLOYEE })
   role!: BusinessRole;
 
