@@ -1,0 +1,12 @@
+# Decisiones técnicas
+
+| # | Decisión | Motivo |
+|---|---|---|
+| 1 | Monolito modular en un monorepo | Un solo desarrollador; los microservicios no aportan todavía |
+| 2 | Angular 21 y NestJS 11 | Stack definido para el proyecto |
+| 3 | `@nestjs/swagger@11`, `@nestjs/typeorm@11`, `@nestjs/config@4` | Las versiones más nuevas de Swagger exigen Nest 12 |
+| 4 | UUID como clave primaria | No revela volúmenes ni es adivinable |
+| 5 | Base compartida con `business_id` | Más simple y barata que una base por negocio |
+| 6 | `synchronize: false` | El esquema solo cambia con migraciones revisables |
+| 7 | Fechas en UTC y dinero en `numeric` | Evita errores de zona horaria y de precisión |
+| 8 | Azul `#2F6BFF`, tipografías Sora y Plus Jakarta Sans, estilo liquid glass | Identidad visual aprobada |
