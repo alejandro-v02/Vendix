@@ -1,0 +1,22 @@
+import { DataSourceOptions } from 'typeorm';
+import { Business } from '../modules/businesses/business.entity';
+import { BusinessMembership } from '../modules/businesses/business-membership.entity';
+import { User } from '../modules/users/user.entity';
+
+export const ENTITIES = [User, Business, BusinessMembership];
+
+/** Opciones únicas de conexión, compartidas por la app y la CLI de migraciones. */
+export function buildDataSourceOptions(env: NodeJS.ProcessEnv): DataSourceOptions {
+  return {
+    type: 'postgres',
+    host: env.DB_HOST ?? 'localhost',
+    port: Number(env.DB_PORT ?? 5432),
+    username: env.DB_USER,
+    password: env.DB_PASSWORD,
+    database: env.DB_NAME,
+    entities: ENTITIES,
+    migrations: [__dirname + '/../database/migrations/*{.ts,.js}'],
+    synchronize: false, // nunca en producción: el esquema cambia solo con migraciones
+    migrationsRun: false,
+  };
+}
