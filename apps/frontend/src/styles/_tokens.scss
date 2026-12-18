@@ -1,0 +1,29 @@
+// Paleta de Vendix. Cada color define su valor claro y oscuro;
+// el esquema activo lo decide `color-scheme` en <html>.
+:root {
+  color-scheme: light dark;
+
+  --vx-brand: #2f6bff;
+  --vx-primary: light-dark(#2456d6, #5b91ff);
+  --vx-bg: light-dark(#f2f6fd, #0a0f1e);
+  --vx-text: light-dark(#0e1730, #eaf0ff);
+  --vx-muted: light-dark(#55658a, #93a4cb);
+
+  --vx-good: light-dark(#0b7f64, #2ee0b0);
+  --vx-warn: light-dark(#9a5b00, #ffb547);
+  --vx-bad: light-dark(#c93636, #ff8080);
+
+  --vx-glass: light-dark(rgb(255 255 255 / 58%), rgb(20 30 60 / 50%));
+  --vx-border: light-dark(rgb(110 140 205 / 26%), rgb(160 185 255 / 18%));
+  --vx-highlight: light-dark(rgb(255 255 255 / 95%), rgb(255 255 255 / 14%));
+  --vx-glow-1: light-dark(rgb(47 107 255 / 30%), rgb(47 107 255 / 50%));
+  --vx-glow-2: light-dark(rgb(46 224 176 / 34%), rgb(46 224 176 / 24%));
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
