@@ -1,0 +1,54 @@
+import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+
+export type ThemeMode = 'light' | 'dark';
+
+const STORAGE_KEY = 'vendix.theme';
+
+@Injectable({ providedIn: 'root' })
+export class ThemeService {
+  private readonly document = inject(DOCUMENT);
+  private readonly current = signal<ThemeMode>(this.initialMode());
+
+  readonly mode = this.current.asReadonly();
+
+  constructor() {
+    this.apply(this.current());
+  }
+
+  toggle(): void {
+    const next: ThemeMode = this.current() === 'dark' ? 'light' : 'dark';
+    this.current.set(next);
+    this.apply(next);
+    this.save(next);
+  }
+
+  private apply(mode: ThemeMode): void {
+    this.document.documentElement.dataset['theme'] = mode;
+  }
+
+  /** Primero la elección guardada; si no hay, la preferencia del sistema. */
+  private initialMode(): ThemeMode {
+    const saved = this.read();
+    if (saved) return saved;
+    const prefersDark = this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  // El almacenamiento puede estar bloqueado (modo privado); no debe romper la app.
+  private read(): ThemeMode | null {
+    try {
+      const value = this.document.defaultView?.localStorage.getItem(STORAGE_KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private save(mode: ThemeMode): void {
+    try {
+      this.document.defaultView?.localStorage.setItem(STORAGE_KEY, mode);
+    } catch {
+      // Sin almacenamiento la elección dura solo esta sesión.
+    }
+  }
+}
