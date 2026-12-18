@@ -6,3 +6,14 @@ body {
   background: var(--vx-bg);
   color: var(--vx-text);
 }
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Sora, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
