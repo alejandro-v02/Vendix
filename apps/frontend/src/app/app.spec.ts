@@ -2,22 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+  it('muestra la marca, el lema y el botón de tema', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('.brand')?.textContent).toContain('Vendix');
+    expect(page.querySelector('h1')?.textContent).toContain('claro como el agua');
+    expect(page.querySelector('app-theme-toggle button')).not.toBeNull();
   });
 });
