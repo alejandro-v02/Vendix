@@ -23,7 +23,9 @@ docker-compose.yml   PostgreSQL 17
 - `ValidationPipe` global: rechaza propiedades no declaradas.
 - El esquema cambia solo con migraciones (`synchronize: false`).
 
-## Frontend (planeado)
+## Frontend
+
+Hoy existen `core/theme` (tema claro y oscuro), `shared/theme-toggle` y los estilos globales en `src/styles` (tokens, Material y vidrio). Estructura objetivo:
 
 `core/` (servicios únicos), `shared/` (componentes reutilizables), `layouts/` y `features/` (una carpeta por funcionalidad, con carga diferida).
 
