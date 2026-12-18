@@ -18,7 +18,12 @@
 - La API no arranca si falta o está mal una variable de entorno (3 pruebas unitarias).
 - Errores con formato único y sin detalles internos (2 pruebas unitarias y 1 e2e).
 
+## Semana 1, día 4
+
+- Angular Material 21 con la paleta de Vendix, temas claro y oscuro y estilo liquid glass.
+- Portada propia en lugar de la bienvenida de Angular.
+- Probado: 4 pruebas del frontend, build y revisión visual de ambos temas.
+
 ## Pendiente
 
-- Reemplazar la pantalla de bienvenida de Angular.
 - Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
