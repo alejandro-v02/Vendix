@@ -1,0 +1,26 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: color-scheme,
+        primary: mat.$blue-palette,
+      ),
+      typography: 'Plus Jakarta Sans',
+      density: 0,
+    )
+  );
+
+  // Los componentes de Material usan los mismos colores que el resto de Vendix.
+  @include mat.theme-overrides(
+    (
+      primary: var(--vx-primary),
+      on-primary: light-dark(#ffffff, #05122e),
+      surface: var(--vx-bg),
+      on-surface: var(--vx-text),
+      on-surface-variant: var(--vx-muted),
+      error: var(--vx-bad),
+    )
+  );
+}
