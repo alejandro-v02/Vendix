@@ -1,14 +1,14 @@
+import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
 
-describe('App', () => {
-  it('muestra la marca, el lema y el botón de tema', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const page = fixture.nativeElement as HTMLElement;
-
-    expect(page.querySelector('.brand')?.textContent).toContain('Vendix');
-    expect(page.querySelector('h1')?.textContent).toContain('claro como el agua');
-    expect(page.querySelector('app-theme-toggle button')).not.toBeNull();
+describe('Rutas', () => {
+  it('la raíz lleva a Inicio', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create('/');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/inicio');
   });
 });
