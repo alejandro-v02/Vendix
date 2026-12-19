@@ -2,6 +2,7 @@ import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { NAV_ITEMS } from './core/navigation/nav-items';
 import { routes } from './app.routes';
 
 describe('Rutas', () => {
@@ -10,5 +11,15 @@ describe('Rutas', () => {
     const harness = await RouterTestingHarness.create('/');
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/inicio');
+  });
+
+  it('cada destino del menú tiene página y título', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const router = TestBed.inject(Router);
+    for (const item of NAV_ITEMS) {
+      const route = routes.find((r) => '/' + r.path === item.path);
+      expect(route?.title).toBe(item.label);
+      expect(await router.navigateByUrl(item.path)).toBe(true);
+    }
   });
 });
