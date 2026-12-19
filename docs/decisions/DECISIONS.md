@@ -15,3 +15,5 @@
 | 11 | Un `TitleStrategy` propio publica el título de la ruta | La pestaña del navegador y la barra superior usan una sola fuente |
 | 12 | "Saltar al contenido" mueve el foco con código, no con `href="#..."` | Un ancla real chocaría con el router por la etiqueta `<base href>` |
 | 13 | El menú móvil es un panel que se cierra con Escape, al tocar fuera o al navegar | Teclado y táctil funcionan igual |
+| 14 | Tema oscuro neutro (negros y grises) con el azul solo como acento | El azul dominante cansaba; se busca un aspecto sobrio como el de Apple Music |
+| 15 | El tema claro conserva el fondo blanco azulado | Se aprobó tal como está |

@@ -31,6 +31,12 @@
 - Accesibilidad de teclado: enlace para saltar al contenido, foco visible y cierre con Escape.
 - Probado: 21 pruebas del frontend, build, y revisión visual en escritorio y móvil.
 
+## Ajuste del día 5
+
+- Tema oscuro rehecho en negros y grises neutros; el azul queda para el elemento activo, el logo y los acentos.
+- Hover y selección del menú con colores propios de cada tema.
+- Probado: pruebas del frontend, build y revisión visual de ambos temas.
+
 ## Pendiente
 
 - Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
