@@ -1,0 +1,10 @@
+<button class="menu" matIconButton type="button" aria-label="Abrir menú"
+  [attr.aria-expanded]="layout.sidebarOpen()" (click)="layout.toggle()">
+  <app-icon [name]="layout.sidebarOpen() ? 'close' : 'menu'" [size]="22" />
+</button>
+
+<h1>{{ title() }}</h1>
+
+<div class="end">
+  <app-theme-toggle />
+</div>

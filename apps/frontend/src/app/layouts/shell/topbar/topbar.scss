@@ -1,0 +1,26 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 20px;
+}
+
+h1 {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(18px, 3vw, 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu {
+  display: none;
+  margin-left: -12px;
+}
+
+@media (max-width: 899px) {
+  .menu {
+    display: inline-flex;
+  }
+}
