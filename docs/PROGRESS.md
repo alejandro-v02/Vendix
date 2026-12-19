@@ -24,6 +24,13 @@
 - Portada propia en lugar de la bienvenida de Angular.
 - Probado: 4 pruebas del frontend, build y revisión visual de ambos temas.
 
+## Semana 1, día 5
+
+- Layout principal con vidrio líquido: menú lateral, barra superior y panel móvil.
+- Rutas con carga diferida para inicio, inventario y ventas, con título por página.
+- Accesibilidad de teclado: enlace para saltar al contenido, foco visible y cierre con Escape.
+- Probado: 21 pruebas del frontend, build, y revisión visual en escritorio y móvil.
+
 ## Pendiente
 
 - Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
