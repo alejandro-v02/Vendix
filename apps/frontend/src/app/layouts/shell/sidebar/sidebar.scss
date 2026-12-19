@@ -37,7 +37,7 @@ a {
     transform 0.15s;
 
   &:hover {
-    background: color-mix(in srgb, var(--vx-primary) 10%, transparent);
+    background: var(--vx-hover);
     color: var(--vx-text);
   }
 
@@ -51,7 +51,7 @@ a {
   }
 
   &.active {
-    background: color-mix(in srgb, var(--vx-primary) 16%, transparent);
+    background: var(--vx-active);
     color: var(--vx-primary);
   }
 }
