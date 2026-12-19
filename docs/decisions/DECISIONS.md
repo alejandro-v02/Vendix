@@ -12,3 +12,6 @@
 | 8 | Azul `#2F6BFF`, tipografías Sora y Plus Jakarta Sans, estilo liquid glass | Identidad visual aprobada |
 | 9 | Colores con `light-dark()` y `color-scheme` | Un solo juego de tokens sirve a Material y a los estilos propios |
 | 10 | El tema inicial sigue al sistema y se recuerda la elección | Respeta la preferencia de cada persona |
+| 11 | Un `TitleStrategy` propio publica el título de la ruta | La pestaña del navegador y la barra superior usan una sola fuente |
+| 12 | "Saltar al contenido" mueve el foco con código, no con `href="#..."` | Un ancla real chocaría con el router por la etiqueta `<base href>` |
+| 13 | El menú móvil es un panel que se cierra con Escape, al tocar fuera o al navegar | Teclado y táctil funcionan igual |

@@ -25,7 +25,15 @@ docker-compose.yml   PostgreSQL 17
 
 ## Frontend
 
-Hoy existen `core/theme` (tema claro y oscuro), `shared/theme-toggle` y los estilos globales en `src/styles` (tokens, Material y vidrio). Estructura objetivo:
+Hoy existen:
+
+- `core/theme`, `core/layout`, `core/navigation` y `core/routing` (tema, estado del panel móvil, destinos del menú y títulos de página).
+- `layouts/shell`: menú lateral, barra superior y contenedor de páginas. En pantallas de menos de 900 px el menú es un panel.
+- `shared/`: ícono, botón de tema y tarjeta "muy pronto".
+- `features/`: inicio, inventario y ventas (por ahora solo anuncian el módulo), con carga diferida.
+- `src/styles`: tokens, Material y vidrio.
+
+Estructura objetivo:
 
 `core/` (servicios únicos), `shared/` (componentes reutilizables), `layouts/` y `features/` (una carpeta por funcionalidad, con carga diferida).
 
