@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NAV_ITEMS } from './core/navigation/nav-items';
-import { routes } from './app.routes';
+import { pages, routes } from './app.routes';
 
 describe('Rutas', () => {
   it('la raíz lleva a Inicio', async () => {
@@ -17,7 +17,7 @@ describe('Rutas', () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const router = TestBed.inject(Router);
     for (const item of NAV_ITEMS) {
-      const route = routes.find((r) => '/' + r.path === item.path);
+      const route = pages.find((r) => '/' + r.path === item.path);
       expect(route?.title).toBe(item.label);
       expect(await router.navigateByUrl(item.path)).toBe(true);
     }

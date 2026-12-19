@@ -1,0 +1,15 @@
+import { Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { LayoutService } from '../../core/layout/layout.service';
+import { Sidebar } from './sidebar/sidebar';
+import { Topbar } from './topbar/topbar';
+
+@Component({
+  selector: 'app-shell',
+  imports: [RouterOutlet, Sidebar, Topbar],
+  templateUrl: './shell.html',
+  styleUrl: './shell.scss',
+})
+export class Shell {
+  protected readonly layout = inject(LayoutService);
+}

@@ -1,0 +1,14 @@
+<div class="shell">
+  <app-sidebar class="sidebar vx-glass" [class.open]="layout.sidebarOpen()" (navigated)="layout.close()" />
+
+  @if (layout.sidebarOpen()) {
+    <button class="scrim" type="button" aria-label="Cerrar menú" (click)="layout.close()"></button>
+  }
+
+  <div class="content">
+    <app-topbar class="vx-glass" />
+    <main id="contenido">
+      <router-outlet />
+    </main>
+  </div>
+</div>

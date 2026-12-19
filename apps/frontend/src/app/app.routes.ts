@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
+import { Shell } from './layouts/shell/shell';
 
-export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+/** Páginas que viven dentro del layout principal (menú y barra superior). */
+export const pages: Routes = [
   {
     path: 'inicio',
     title: 'Inicio',
@@ -17,4 +18,9 @@ export const routes: Routes = [
     title: 'Punto de venta',
     loadComponent: () => import('./features/sales/sales').then((m) => m.Sales),
   },
+];
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+  { path: '', component: Shell, children: pages },
 ];
