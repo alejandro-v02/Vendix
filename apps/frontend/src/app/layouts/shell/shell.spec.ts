@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideRouter, Router, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { LayoutService } from '../../core/layout/layout.service';
 import { PageTitleStrategy } from '../../core/routing/page-title.strategy';
 import { pages } from '../../app.routes';
 import { Shell } from './shell';
@@ -34,5 +35,27 @@ describe('Shell', () => {
 
     expect(page.querySelector('app-topbar h1')?.textContent).toContain('Inventario');
     expect(page.querySelector('main app-inventory')).not.toBeNull();
+  });
+
+  it('Escape cierra el panel del menú', async () => {
+    const harness = await setup();
+    const layout = TestBed.inject(LayoutService);
+    layout.toggle();
+    expect(layout.sidebarOpen()).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await harness.fixture.whenStable();
+
+    expect(layout.sidebarOpen()).toBe(false);
+  });
+
+  it('el enlace de saltar mueve el foco al contenido sin cambiar de ruta', async () => {
+    const harness = await setup();
+    const page = harness.routeNativeElement as HTMLElement;
+
+    (page.querySelector('a.skip') as HTMLAnchorElement).click();
+
+    expect(document.activeElement).toBe(page.querySelector('main'));
+    expect(TestBed.inject(Router).url).toBe('/inicio');
   });
 });

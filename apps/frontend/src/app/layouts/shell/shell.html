@@ -1,3 +1,5 @@
+<a class="skip" href="#contenido" (click)="skipToContent($event, main)">Saltar al contenido</a>
+
 <div class="shell">
   <app-sidebar class="sidebar vx-glass" [class.open]="layout.sidebarOpen()" (navigated)="layout.close()" />
 
@@ -7,7 +9,7 @@
 
   <div class="content">
     <app-topbar class="vx-glass" />
-    <main id="contenido">
+    <main #main id="contenido" tabindex="-1">
       <router-outlet />
     </main>
   </div>

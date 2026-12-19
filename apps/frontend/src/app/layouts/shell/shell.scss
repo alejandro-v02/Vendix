@@ -65,3 +65,25 @@ main {
     transition: none;
   }
 }
+
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--vx-primary);
+  color: light-dark(#fff, #05122e);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+main:focus {
+  outline: none;
+}
