@@ -20,6 +20,8 @@ html {
       surface: var(--vx-bg),
       on-surface: var(--vx-text),
       on-surface-variant: var(--vx-muted),
+      secondary-container: light-dark(#dbe5ff, #3a3a3c),
+      on-secondary-container: var(--vx-text),
       error: var(--vx-bad),
     )
   );
