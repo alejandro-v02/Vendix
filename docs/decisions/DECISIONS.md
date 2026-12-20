@@ -17,3 +17,5 @@
 | 13 | El menú móvil es un panel que se cierra con Escape, al tocar fuera o al navegar | Teclado y táctil funcionan igual |
 | 14 | Tema oscuro neutro (negros y grises) con el azul solo como acento | El azul dominante cansaba; se busca un aspecto sobrio como el de Apple Music |
 | 15 | El tema claro conserva el fondo blanco azulado | Se aprobó tal como está |
+| 16 | Los importes se muestran con un pipe `cop` sin decimales | Los pesos colombianos no usan centavos en el día a día; el dato sigue guardado con 2 decimales |
+| 17 | Las etiquetas de estado siempre incluyen texto | El color solo no basta para personas con daltonismo |

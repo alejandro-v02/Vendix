@@ -37,6 +37,13 @@
 - Hover y selección del menú con colores propios de cada tema.
 - Probado: pruebas del frontend, build y revisión visual de ambos temas.
 
+## Semana 1, día 6
+
+- Componentes compartidos: tarjeta, cifra clave, etiqueta de estado, estado vacío, indicador de carga, marcador animado, encabezado de página y avisos.
+- Pipe `cop` para pesos colombianos.
+- Ruta `/guia` con todos los componentes.
+- Probado: 38 pruebas del frontend, build y revisión visual de ambos temas. Los avisos se probaron por código; falta verlos en pantalla.
+
 ## Pendiente
 
 - Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
