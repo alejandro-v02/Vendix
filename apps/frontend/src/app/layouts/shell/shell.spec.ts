@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { LayoutService } from '../../core/layout/layout.service';
@@ -10,6 +12,8 @@ describe('Shell', () => {
   async function setup() {
     TestBed.configureTestingModule({
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([{ path: '', component: Shell, children: pages }]),
         { provide: TitleStrategy, useExisting: PageTitleStrategy },
       ],
