@@ -18,6 +18,11 @@ export const pages: Routes = [
     title: 'Punto de venta',
     loadComponent: () => import('./features/sales/sales').then((m) => m.Sales),
   },
+  {
+    path: 'guia',
+    title: 'Guía de componentes',
+    loadComponent: () => import('./features/guia/guia').then((m) => m.Guia),
+  },
 ];
 
 export const routes: Routes = [

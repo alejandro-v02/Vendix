@@ -1,0 +1,46 @@
+<app-page-header description="Los bloques con los que se construye Vendix. Aquí se revisan antes de usarlos en cada módulo.">
+  <button matButton="outlined" type="button" (click)="toggleLoading()">
+    {{ loading() ? 'Mostrar datos' : 'Simular carga' }}
+  </button>
+</app-page-header>
+
+<div class="stats">
+  <app-stat-card label="Ventas de hoy" [value]="(1284500 | cop)" delta="+12%" tone="good" hint="vs. ayer" [loading]="loading()" />
+  <app-stat-card label="Ganancia bruta" [value]="(672500 | cop)" delta="52% de margen" tone="good" [loading]="loading()" />
+  <app-stat-card label="Gastos" [value]="(185000 | cop)" delta="+8%" tone="warn" hint="vs. ayer" [loading]="loading()" />
+  <app-stat-card label="Por cobrar" [value]="(320000 | cop)" delta="3 clientes" tone="bad" [loading]="loading()" />
+</div>
+
+<div class="grid">
+  <app-card heading="Etiquetas de estado" subtitle="El texto siempre acompaña al color">
+    <div class="row">
+      <app-status-pill tone="good">Disponible</app-status-pill>
+      <app-status-pill tone="warn">Stock bajo</app-status-pill>
+      <app-status-pill tone="bad">Agotado</app-status-pill>
+      <app-status-pill>Borrador</app-status-pill>
+    </div>
+  </app-card>
+
+  <app-card heading="Avisos" subtitle="Éxito, error e información">
+    <div class="row">
+      <button matButton="tonal" type="button" (click)="toast.success('Producto guardado')">Éxito</button>
+      <button matButton="tonal" type="button" (click)="toast.error('No se pudo guardar. Revisa tu conexión.')">Error</button>
+      <button matButton="tonal" type="button" (click)="toast.info('Tienes 3 productos con poco stock')">Información</button>
+    </div>
+  </app-card>
+
+  <app-card heading="Cargando" subtitle="Indicador y marcadores">
+    <app-loading label="Cargando productos…" />
+    <div class="lines">
+      <app-skeleton width="70%" />
+      <app-skeleton width="100%" />
+      <app-skeleton width="45%" />
+    </div>
+  </app-card>
+
+  <app-card heading="Estado vacío">
+    <app-empty-state heading="Aún no tienes productos" description="Agrega el primero para empezar a controlar tu inventario.">
+      <button matButton="filled" type="button">Agregar producto</button>
+    </app-empty-state>
+  </app-card>
+</div>
