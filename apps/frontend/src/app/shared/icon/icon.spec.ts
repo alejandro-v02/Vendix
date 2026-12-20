@@ -13,4 +13,10 @@ describe('Icon', () => {
     expect(svg.getAttribute('width')).toBe('24');
     expect(svg.getAttribute('aria-hidden')).toBe('true');
   });
+
+  it('todos los íconos tienen un trazo válido', () => {
+    for (const [name, path] of Object.entries(ICONS)) {
+      expect(path, name).toMatch(/^M/);
+    }
+  });
 });
