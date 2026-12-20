@@ -24,6 +24,11 @@ export class EnvironmentVariables {
   @Max(65535)
   DB_PORT?: number;
 
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  FRONTEND_URL?: string;
+
   @IsString()
   @IsNotEmpty()
   DB_USER!: string;
