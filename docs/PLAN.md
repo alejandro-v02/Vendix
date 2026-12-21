@@ -14,15 +14,15 @@
 
 ## Semana 1
 
-| Día | Trabajo |
-|---|---|
-| 1 | Repositorio, Angular, NestJS, Docker, PostgreSQL y migración inicial |
-| 2 | Documentación |
-| 3 | Validación de variables de entorno, manejo de errores y pruebas |
-| 4 | Angular Material, paleta y temas claro y oscuro |
-| 5 | Layout liquid glass: menú lateral y barra superior |
-| 6 | Componentes compartidos y estados de carga y vacíos |
-| 7 | Conexión del frontend con la API y cierre de la fase |
+| Día | Trabajo | Estado |
+|---|---|---|
+| 1 | Repositorio, Angular, NestJS, Docker, PostgreSQL y migración inicial | Hecho |
+| 2 | Documentación | Hecho |
+| 3 | Validación de variables de entorno, manejo de errores y pruebas | Hecho |
+| 4 | Angular Material, paleta y temas claro y oscuro | Hecho |
+| 5 | Layout liquid glass: menú lateral y barra superior | Hecho |
+| 6 | Componentes compartidos y estados de carga y vacíos | Hecho |
+| 7 | Conexión del frontend con la API y cierre de la fase | Hecho |
 
 ## Reglas
 

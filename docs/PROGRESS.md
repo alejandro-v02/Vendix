@@ -44,6 +44,20 @@
 - Ruta `/guia` con todos los componentes.
 - Probado: 38 pruebas del frontend, build y revisión visual de ambos temas. Los avisos se probaron por código; falta verlos en pantalla.
 
-## Pendiente
+## Semana 1, día 7
+
+- El frontend consulta la API: cliente HTTP, errores traducidos a mensajes claros y tarjeta "Estado del sistema" en Inicio.
+- Backend: CORS configurable, linter limpio y formato aplicado.
+- Atajos en la raíz (`npm run api`, `web`, `test`, `build`).
+- Probado de punta a punta: con la API arriba dice Conectado; con la API apagada muestra el error y permite reintentar.
+- Pruebas: backend 8 unitarias y 2 e2e; frontend 48. Linter y build sin errores.
+
+## Fase 1 cerrada
+
+Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API con validación y errores comunes, frontend con tema, layout, componentes y conexión a la API.
+
+## Pendiente para la Fase 2
 
 - Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
+- Autenticación, membresías, roles y permisos.
+- Despliegue y backups (Fase 7).
