@@ -1,0 +1,43 @@
+// Transición entre módulos, al estilo iOS. Solo se animan `opacity` y `transform`
+// (las únicas propiedades que el navegador resuelve en la GPU, sin repintar), y se
+// evita el desenfoque animado: sobre superficies de vidrio es muy costoso.
+$vx-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+
+// Los bloques de la página entran escalonados, subiendo con suavidad y sin rebote.
+main > :not(router-outlet):not(app-page-skeleton) > *,
+main > :not(router-outlet) .vx-stagger > * {
+  animation: vx-item-in 0.5s $vx-ease backwards;
+}
+
+@for $i from 1 through 30 {
+  main > :not(router-outlet) > :nth-child(#{$i}),
+  main > :not(router-outlet) .vx-stagger > :nth-child(#{$i}) {
+    animation-delay: #{($i - 1) * 0.03}s;
+  }
+}
+
+// Un bloque que contiene a otros los anima por dentro, no a la vez.
+main > :not(router-outlet) > .vx-stagger {
+  animation: none;
+}
+
+@keyframes vx-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > :not(router-outlet):not(app-page-skeleton) > *,
+  main > :not(router-outlet) .vx-stagger > * {
+    animation: none;
+  }
+}
+
+// Avance del barrido de la dona de gastos; registrada para poder animarla.
+@property --vx-sweep {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}

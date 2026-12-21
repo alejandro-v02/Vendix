@@ -16,10 +16,10 @@ export class ThemeService {
   }
 
   /**
-   * Cambia de tema. Si el navegador lo permite, el nuevo tema se revela como una
-   * onda circular que nace en `origin` (normalmente el botón que se pulsó).
+   * Cambia de tema. Si el navegador lo permite, el nuevo tema aparece con una
+   * cortina de luz animada (ver _glass.scss); si no, el cambio es inmediato.
    */
-  toggle(origin?: { x: number; y: number }): void {
+  toggle(): void {
     const next: ThemeMode = this.current() === 'dark' ? 'light' : 'dark';
     const change = () => {
       this.current.set(next);
@@ -37,14 +37,6 @@ export class ThemeService {
       return;
     }
 
-    const x = origin?.x ?? view.innerWidth / 2;
-    const y = origin?.y ?? view.innerHeight / 2;
-    // Radio hasta la esquina más lejana: la onda siempre cubre toda la pantalla.
-    const radius = Math.hypot(Math.max(x, view.innerWidth - x), Math.max(y, view.innerHeight - y));
-    const style = this.document.documentElement.style;
-    style.setProperty('--vx-wave-x', `${x}px`);
-    style.setProperty('--vx-wave-y', `${y}px`);
-    style.setProperty('--vx-wave-r', `${radius}px`);
     doc.startViewTransition(change);
   }
 

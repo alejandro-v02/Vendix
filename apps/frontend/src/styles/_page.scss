@@ -1,0 +1,119 @@
+// Encabezado y botón principal comunes a las pantallas de módulo.
+.vx-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+  }
+}
+
+.vx-action {
+  margin-left: auto;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #2f6bff, #8a4dff);
+  color: #fff;
+  font: 700 14px Sora, system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.2, 1);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--vx-primary);
+    outline-offset: 3px;
+  }
+}
+
+// En escritorio la aplicación ocupa exactamente la ventana. `main` solo hace scroll
+// como último recurso, si la ventana es demasiado baja para el contenido.
+@media (min-width: 900px) {
+  main > :not(router-outlet):not(app-system-status) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+// Mientras carga, la pantalla queda oculta; sus animaciones empiezan al mostrarse.
+main.loading > :not(router-outlet):not(app-page-skeleton) {
+  display: none !important;
+}
+
+@media (max-width: 899px) {
+  html.vx-locked,
+  html.vx-locked body {
+    overflow: hidden;
+  }
+}
+
+// Resultado elegido en el buscador.
+main .vx-found {
+  outline: 2px solid #8a4dff;
+  outline-offset: -2px;
+  background-color: color-mix(in srgb, #7c5cff 18%, transparent);
+}
+
+// En el teléfono lo que va bajo la barra superior (títulos, etiquetas, botones y filtros)
+// queda centrado. El id le da prioridad sobre los estilos de cada pantalla.
+@media (max-width: 599px) {
+  main#contenido > * > header:is(.intro, .vx-intro) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+
+    > * {
+      margin-inline: 0;
+    }
+  }
+
+  main#contenido {
+    .tabs,
+    .chips,
+    .summary,
+    .toolbar,
+    .hero,
+    .hero ul,
+    form footer,
+    app-income-chart header,
+    app-income-chart dl {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .tabs {
+      margin-inline: 0;
+    }
+
+    .hero {
+      flex-direction: column;
+    }
+
+    .toolbar input {
+      flex-basis: 100%;
+    }
+
+    app-income-chart dt {
+      justify-content: center;
+    }
+
+    form footer {
+      flex-direction: column;
+    }
+  }
+}

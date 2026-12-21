@@ -22,16 +22,15 @@ describe('ThemeService', () => {
     expect(localStorage.getItem('vendix.theme')).toBe('dark');
   });
 
-  it('usa la transición circular desde el punto pulsado cuando el navegador la ofrece', () => {
+  it('usa la transición circular animada cuando el navegador la ofrece', () => {
     localStorage.setItem('vendix.theme', 'light');
     const start = vi.fn((callback: () => void) => callback());
     Object.assign(document, { startViewTransition: start });
     try {
       const service = TestBed.inject(ThemeService);
-      service.toggle({ x: 100, y: 40 });
+      service.toggle();
       expect(start).toHaveBeenCalledTimes(1);
       expect(service.mode()).toBe('dark');
-      expect(document.documentElement.style.getPropertyValue('--vx-wave-x')).toBe('100px');
     } finally {
       delete (document as unknown as Record<string, unknown>)['startViewTransition'];
     }
