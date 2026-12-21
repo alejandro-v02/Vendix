@@ -7,7 +7,7 @@ Node 24, npm 11 y Docker Desktop encendido.
 ## Primera vez
 
 ```bash
-cp .env.example .env          # cambia DB_PASSWORD
+cp .env.example .env          # cambia DB_PASSWORD y JWT_SECRET
 npm run db:up                 # PostgreSQL en Docker
 npm install --prefix apps/backend
 npm install --prefix apps/frontend

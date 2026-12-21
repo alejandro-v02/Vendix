@@ -63,8 +63,17 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Diseño revisado en escritorio, tableta y teléfono (tamaños simulados).
 - Probado: 52 pruebas del frontend y build.
 
+## Semana 2, día 1
+
+- Registro, inicio de sesión con token y consulta de la cuenta (`/api/auth`).
+- Contraseñas cifradas con `scrypt`; la clave de firma es obligatoria para arrancar.
+- Índices únicos parciales: un correo o `slug` borrado se puede volver a usar (migración nueva).
+- Probado: 17 pruebas unitarias y 7 e2e del backend; la migración aplica y se revierte.
+
 ## Pendiente para la Fase 2
 
-- Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
-- Autenticación, membresías, roles y permisos.
+- Negocios, aislamiento por `business_id`, roles y permisos.
+- Límite de intentos en registro e inicio de sesión, renovación y cierre de sesión.
+- Verificación de correo y recuperación de contraseña.
+- Pantallas de acceso del frontend conectadas a la API.
 - Despliegue y backups (Fase 7).

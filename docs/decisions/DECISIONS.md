@@ -22,3 +22,6 @@
 | 18 | Proxy de desarrollo y CORS por variable de entorno | Sin CORS en desarrollo; en producción solo los dominios autorizados, nunca `*` |
 | 19 | Las migraciones generadas no pasan por el linter | Son historial: reformatearlas no aporta y ensucia el diff |
 | 20 | `email` y `slug` usan índices únicos parciales (`deleted_at IS NULL`) | Lo borrado lógicamente se puede volver a usar |
+| 21 | Contraseñas con `scrypt` de Node (N=2^15, r=8, p=3) | Recomendado por OWASP y sin dependencias nativas; los parámetros se guardan con el hash |
+| 22 | Sesión con JWT firmado, válido 1 día | API sin estado; la renovación y el cierre de sesión llegan más adelante en la fase 2 |
+| 23 | El token solo lleva el id del usuario | Los roles dependen del negocio y se consultan en cada petición |
