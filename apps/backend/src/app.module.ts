@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { buildDataSourceOptions } from './config/database.config';
 import { validateEnv } from './config/env.validation';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
 
 @Module({
@@ -20,6 +21,7 @@ import { HealthController } from './modules/health/health.controller';
         autoLoadEntities: false,
       }),
     }),
+    AuthModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],

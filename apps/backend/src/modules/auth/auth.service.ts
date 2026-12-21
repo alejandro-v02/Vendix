@@ -1,0 +1,53 @@
+import { ConflictException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
+import { User } from '../users/user.entity';
+import { RegisterDto } from './dto/register.dto';
+import { hashPassword } from './password';
+
+/** Datos del usuario que pueden salir de la API. */
+export interface PublicUser {
+  id: string;
+  email: string;
+  fullName: string;
+}
+
+const EMAIL_TAKEN = 'Ya existe una cuenta con ese correo';
+
+export function toPublicUser({ id, email, fullName }: User): PublicUser {
+  return { id, email, fullName };
+}
+
+@Injectable()
+export class AuthService {
+  constructor(
+    @InjectRepository(User) private readonly users: Repository<User>,
+  ) {}
+
+  async register(dto: RegisterDto): Promise<PublicUser> {
+    if (await this.users.existsBy({ email: dto.email })) {
+      throw new ConflictException(EMAIL_TAKEN);
+    }
+
+    const user = this.users.create({
+      email: dto.email,
+      fullName: dto.fullName,
+      passwordHash: await hashPassword(dto.password),
+    });
+
+    try {
+      return toPublicUser(await this.users.save(user));
+    } catch (error) {
+      // Dos registros simultáneos: el índice único tiene la última palabra.
+      if (isUniqueViolation(error)) throw new ConflictException(EMAIL_TAKEN);
+      throw error;
+    }
+  }
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    error instanceof QueryFailedError &&
+    (error.driverError as { code?: string }).code === '23505'
+  );
+}
