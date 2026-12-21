@@ -6,8 +6,10 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -49,6 +51,15 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   DB_NAME!: string;
+
+  /** Firma los tokens de sesión. */
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET!: string;
+
+  @IsOptional()
+  @Matches(/^\d+[smhd]$/)
+  JWT_EXPIRES_IN?: string;
 }
 
 /** Detiene el arranque si falta o está mal una variable. No imprime los valores. */
