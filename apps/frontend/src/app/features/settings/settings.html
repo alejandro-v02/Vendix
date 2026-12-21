@@ -1,0 +1,67 @@
+<header class="vx-intro">
+  <h2>Configuración</h2>
+  <app-status-pill>Datos de ejemplo</app-status-pill>
+</header>
+
+<div class="layout vx-stagger">
+  <nav class="vx-glass rail" aria-label="Secciones de configuración">
+    @for (s of sections; track s.id) {
+      <button type="button" [class.on]="section() === s.id" [attr.aria-pressed]="section() === s.id" (click)="section.set(s.id); saved.set(false)">
+        <span class="badge" [style.background]="s.color"><app-icon [name]="s.icon" /></span>
+        <span><strong>{{ s.label }}</strong><small>{{ s.help }}</small></span>
+      </button>
+    }
+  </nav>
+
+  <form class="vx-glass panel" (submit)="$event.preventDefault(); saved.set(true)" (input)="saved.set(false)">
+    @for (key of [section()]; track 'seccion-' + key) {
+      <div class="body">
+        @switch (key) {
+          @case ('negocio') {
+            <label class="field wide">Nombre del negocio<input type="text" name="name" [value]="name()" (input)="name.set(text($event))" /></label>
+            <label class="field">Dirección del catálogo<input type="text" name="slug" [value]="slug()" (input)="slug.set(text($event))" /></label>
+            <label class="field">Teléfono<input type="tel" name="phone" [value]="phone()" (input)="phone.set(text($event))" /></label>
+            <app-select label="Tipo de negocio" [options]="kinds" [(value)]="kind" />
+            <app-select label="Ciudad" [options]="cities" [(value)]="city" />
+          }
+          @case ('ventas') {
+            <app-select class="wide" label="Moneda" [options]="currencies" [(value)]="currency" />
+            <app-select label="IVA por defecto" [options]="taxes" [(value)]="tax" />
+            <app-select label="Método de pago preferido" [options]="payments" [(value)]="payment" />
+            <div class="stepper wide">
+              <span><strong>Stock mínimo</strong><small>Te avisamos al llegar a esta cantidad</small></span>
+              <button type="button" aria-label="Bajar stock mínimo" (click)="step(-1); saved.set(false)">−</button>
+              <output>{{ lowStock() }}</output>
+              <button type="button" aria-label="Subir stock mínimo" (click)="step(1); saved.set(false)">+</button>
+            </div>
+          }
+          @case ('avisos') {
+            @for (o of options(); track o.label; let i = $index) {
+              <label class="switch wide">
+                <span><strong>{{ o.label }}</strong><small>{{ o.help }}</small></span>
+                <input type="checkbox" [checked]="o.on" (change)="setOption(i, $any($event.target).checked)" />
+              </label>
+            }
+          }
+          @case ('apariencia') {
+            @for (t of themes; track t.mode) {
+              <button type="button" class="theme" [class]="t.mode" [class.on]="theme.mode() === t.mode" [attr.aria-pressed]="theme.mode() === t.mode" (click)="chooseTheme(t.mode)">
+                <span class="mock" aria-hidden="true"><i></i><i></i><i></i></span>
+                <strong>{{ t.label }}</strong>
+              </button>
+            }
+          }
+        }
+      </div>
+    }
+
+    @if (section() !== 'apariencia') {
+      <footer>
+        <small role="status">{{ saved() ? '✓ Cambios guardados (simulado)' : '' }}</small>
+        <button type="submit" class="vx-action">Guardar cambios</button>
+      </footer>
+    }
+  </form>
+
+  <app-store-preview [name]="name()" [slug]="slug()" [kind]="kind()" [city]="city()" [currency]="currency()" [tax]="tax()" />
+</div>
