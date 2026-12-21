@@ -6,8 +6,8 @@ PostgreSQL 17 con migraciones de TypeORM.
 
 | Tabla | Columnas principales | Índices |
 |---|---|---|
-| `users` | email, password_hash, full_name, email_verified, is_platform_admin | `email` único |
-| `businesses` | name, slug, currency, timezone, is_active | `slug` único |
+| `users` | email, password_hash, full_name, email_verified, is_platform_admin | `email` único entre no borrados |
+| `businesses` | name, slug, currency, timezone, is_active | `slug` único entre no borrados |
 | `business_memberships` | user_id, business_id, role (OWNER, ADMIN, MANAGER, EMPLOYEE) | único `(user_id, business_id)`; `business_id` |
 
 Todas tienen `id` (UUID), `created_at`, `updated_at` y `deleted_at` (borrado lógico).
@@ -28,5 +28,4 @@ Role, Permission, Product, ProductVariant, Category, InventoryMovement, Customer
 
 ## Por resolver
 
-- El índice único de `email` y `slug` incluye filas borradas lógicamente, así que no se pueden reutilizar. Decidir en la fase 2 si se usa un índice parcial (`WHERE deleted_at IS NULL`).
 - Los roles son un enum; los permisos configurables se modelan en la fase 2.

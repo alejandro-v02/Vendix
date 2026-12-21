@@ -4,7 +4,7 @@ import { BusinessMembership } from '../businesses/business-membership.entity';
 
 @Entity('users')
 export class User extends BaseEntity {
-  @Index('uq_users_email', { unique: true })
+  @Index('uq_users_email', { unique: true, where: '"deleted_at" IS NULL' })
   @Column({ type: 'varchar', length: 255 })
   email!: string;
 

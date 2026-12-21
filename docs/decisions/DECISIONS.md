@@ -21,3 +21,4 @@
 | 17 | Las etiquetas de estado siempre incluyen texto | El color solo no basta para personas con daltonismo |
 | 18 | Proxy de desarrollo y CORS por variable de entorno | Sin CORS en desarrollo; en producción solo los dominios autorizados, nunca `*` |
 | 19 | Las migraciones generadas no pasan por el linter | Son historial: reformatearlas no aporta y ensucia el diff |
+| 20 | `email` y `slug` usan índices únicos parciales (`deleted_at IS NULL`) | Lo borrado lógicamente se puede volver a usar |

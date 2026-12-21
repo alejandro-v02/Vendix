@@ -8,7 +8,7 @@ export class Business extends BaseEntity {
   name!: string;
 
   /** Identificador público para la tienda: vendix.com.co/tienda/<slug> */
-  @Index('uq_businesses_slug', { unique: true })
+  @Index('uq_businesses_slug', { unique: true, where: '"deleted_at" IS NULL' })
   @Column({ type: 'varchar', length: 80 })
   slug!: string;
 
