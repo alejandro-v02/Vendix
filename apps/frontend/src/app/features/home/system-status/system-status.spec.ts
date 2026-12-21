@@ -44,7 +44,7 @@ describe('SystemStatus', () => {
 
     expect(page.querySelector('.message')?.textContent).toContain('No hay conexión');
 
-    (page.querySelector('button') as HTMLButtonElement).click();
+    (page.querySelector('.row button') as HTMLButtonElement).click();
     backend.expectOne('/api/health').flush({ status: 'ok', database: 'up', time: '' });
     await fixture.whenStable();
 
