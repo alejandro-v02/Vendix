@@ -33,3 +33,23 @@ body::before {
     animation: none;
   }
 }
+
+// Cambio de tema: el nuevo aspecto se revela como una onda circular desde el botón.
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: vx-wave 0.7s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+@keyframes vx-wave {
+  from {
+    clip-path: circle(0 at var(--vx-wave-x, 50%) var(--vx-wave-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vx-wave-r, 150vmax) at var(--vx-wave-x, 50%) var(--vx-wave-y, 50%));
+  }
+}
