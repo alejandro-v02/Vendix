@@ -57,6 +57,13 @@ export class AuthService {
     };
   }
 
+  async profile(userId: string): Promise<PublicUser> {
+    const user = await this.users.findOneBy({ id: userId });
+    // La cuenta pudo borrarse después de emitir el token.
+    if (!user) throw new UnauthorizedException('La cuenta ya no existe');
+    return toPublicUser(user);
+  }
+
   async register(dto: RegisterDto): Promise<PublicUser> {
     if (await this.users.existsBy({ email: dto.email })) {
       throw new ConflictException(EMAIL_TAKEN);
