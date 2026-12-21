@@ -9,8 +9,13 @@
 </div>
 
 <nav aria-label="Principal">
+  <!-- Una píldora que se desliza hasta el módulo activo. -->
+  <span class="pill current" aria-hidden="true" [class.ready]="ready()" [style.height.px]="height()"
+    [style.transform]="'translate3d(0,' + active() + 'px,0)'"></span>
+
   @for (item of items; track item.path) {
-    <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+    <a #link [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+      (isActiveChange)="$event && place(link)"
       (click)="navigated.emit()">
       <app-icon [name]="item.icon" />
       <span>{{ item.label }}</span>

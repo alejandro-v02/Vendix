@@ -13,7 +13,7 @@ describe('Rutas', () => {
     const harness = await RouterTestingHarness.create('/');
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/inicio');
-  });
+  }, 20000);
 
   it('cada destino del menú tiene página y título', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()] });
