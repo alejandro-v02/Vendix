@@ -37,9 +37,11 @@ main {
   .sidebar {
     position: fixed;
     inset: 12px auto 12px 12px;
-    z-index: 20;
-    width: 264px;
+    z-index: 40;
+    width: min(264px, calc(100vw - 72px));
     height: auto;
+    align-self: stretch;
+    overscroll-behavior: contain;
     transform: translateX(calc(-100% - 24px));
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -52,8 +54,9 @@ main {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 10;
+    z-index: 30;
     border: 0;
+    touch-action: none;
     background: rgb(3 8 30 / 45%);
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
@@ -86,4 +89,32 @@ main {
 
 main:focus {
   outline: none;
+}
+
+@media (min-width: 900px) {
+  .shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: static;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .content {
+    min-height: 0;
+  }
+
+  main {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+    // Aire para que lo que se eleva al pasar el cursor no se recorte en los bordes.
+    margin: -8px -6px -6px;
+    padding: 8px 6px 6px;
+  }
 }

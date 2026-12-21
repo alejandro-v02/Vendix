@@ -7,10 +7,13 @@
     <button class="scrim" type="button" aria-label="Cerrar menú" (click)="layout.close()"></button>
   }
 
-  <div class="content">
+  <div class="content" [attr.inert]="layout.sidebarOpen() ? '' : null">
     <app-topbar class="vx-glass" />
-    <main #main id="contenido" tabindex="-1">
-      <router-outlet />
+    <main #main id="contenido" tabindex="-1" [class.loading]="loading()" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        <app-page-skeleton [path]="path()" />
+      }
+      <router-outlet (activate)="showSkeleton()" />
     </main>
   </div>
 </div>
