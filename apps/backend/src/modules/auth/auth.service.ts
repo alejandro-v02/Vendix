@@ -1,9 +1,15 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { User } from '../users/user.entity';
+import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import { hashPassword } from './password';
+import { hashPassword, verifyPassword } from './password';
 
 /** Datos del usuario que pueden salir de la API. */
 export interface PublicUser {
@@ -12,6 +18,12 @@ export interface PublicUser {
   fullName: string;
 }
 
+export interface Session {
+  accessToken: string;
+  user: PublicUser;
+}
+
+const BAD_CREDENTIALS = 'Correo o contraseña incorrectos';
 const EMAIL_TAKEN = 'Ya existe una cuenta con ese correo';
 
 export function toPublicUser({ id, email, fullName }: User): PublicUser {
@@ -22,7 +34,28 @@ export function toPublicUser({ id, email, fullName }: User): PublicUser {
 export class AuthService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly jwt: JwtService,
   ) {}
+
+  /** Hash de relleno: un correo inexistente tarda lo mismo que uno real. */
+  private readonly decoyHash = hashPassword('sin-usuario');
+
+  async login({ email, password }: LoginDto): Promise<Session> {
+    const user = await this.users.findOne({
+      where: { email },
+      select: { id: true, email: true, fullName: true, passwordHash: true },
+    });
+    const valid = await verifyPassword(
+      password,
+      user?.passwordHash ?? (await this.decoyHash),
+    );
+    if (!user || !valid) throw new UnauthorizedException(BAD_CREDENTIALS);
+
+    return {
+      accessToken: await this.jwt.signAsync({ sub: user.id }),
+      user: toPublicUser(user),
+    };
+  }
 
   async register(dto: RegisterDto): Promise<PublicUser> {
     if (await this.users.existsBy({ email: dto.email })) {

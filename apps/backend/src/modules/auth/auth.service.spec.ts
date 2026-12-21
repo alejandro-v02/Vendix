@@ -1,7 +1,9 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { QueryFailedError, Repository } from 'typeorm';
 import { User } from '../users/user.entity';
 import { AuthService } from './auth.service';
+import { hashPassword } from './password';
 
 const dto = {
   email: 'ana@ejemplo.com',
@@ -17,7 +19,10 @@ describe('AuthService.register', () => {
       Promise.resolve({ ...data, id: 'u-1' }),
     ),
   };
-  const service = new AuthService(users as unknown as Repository<User>);
+  const service = new AuthService(
+    users as unknown as Repository<User>,
+    {} as JwtService,
+  );
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -54,5 +59,46 @@ describe('AuthService.register', () => {
     );
 
     await expect(service.register(dto)).rejects.toThrow(ConflictException);
+  });
+});
+
+describe('AuthService.login', () => {
+  const users = { findOne: jest.fn() };
+  const jwt = new JwtService({
+    secret: 'una-clave-de-prueba-de-32-caracteres',
+  });
+  const service = new AuthService(users as unknown as Repository<User>, jwt);
+  let stored: Partial<User>;
+
+  beforeAll(async () => {
+    stored = {
+      id: 'u-1',
+      email: dto.email,
+      fullName: dto.fullName,
+      passwordHash: await hashPassword(dto.password),
+    };
+  });
+
+  it('entrega un token con el id del usuario y sin el hash', async () => {
+    users.findOne.mockResolvedValue(stored);
+
+    const session = await service.login(dto);
+
+    expect(jwt.verify(session.accessToken)).toMatchObject({ sub: 'u-1' });
+    expect(session.user).not.toHaveProperty('passwordHash');
+  });
+
+  it('da el mismo error con contraseña mala o correo inexistente', async () => {
+    const message = 'Correo o contraseña incorrectos';
+
+    users.findOne.mockResolvedValue(stored);
+    await expect(
+      service.login({ email: dto.email, password: 'otra-clave' }),
+    ).rejects.toThrow(new UnauthorizedException(message));
+
+    users.findOne.mockResolvedValue(null);
+    await expect(service.login(dto)).rejects.toThrow(
+      new UnauthorizedException(message),
+    );
   });
 });
