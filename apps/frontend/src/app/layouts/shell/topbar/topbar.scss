@@ -24,3 +24,40 @@ h1 {
     display: inline-flex;
   }
 }
+
+:host {
+  position: relative;
+  z-index: 15;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 899px) {
+  :host {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  h1 {
+    min-width: 0;
+    font-size: 17px;
+  }
+
+  .menu {
+    margin-left: 0;
+  }
+
+  .end {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 479px) {
+  :host {
+    --round: 36px;
+  }
+}

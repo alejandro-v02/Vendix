@@ -1,0 +1,71 @@
+// Panel desplegable de vidrio, compartido por el buscador, los avisos y la cuenta.
+.panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid light-dark(rgb(110 125 160 / 30%), rgb(255 255 255 / 16%));
+  border-radius: 18px;
+  background: light-dark(rgb(255 255 255 / 62%), rgb(30 30 33 / 62%));
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  box-shadow: 0 24px 50px -22px rgb(3 8 30 / 60%);
+  animation: vx-pop 0.25s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.round {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--round, 42px);
+  height: var(--round, 42px);
+  padding: 0;
+  border: 1px solid var(--vx-border);
+  border-radius: 50%;
+  background: var(--vx-hover);
+  color: var(--vx-text);
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+
+  &:hover {
+    border-color: #6b5cff;
+  }
+}
+
+button:focus-visible {
+  outline: 2px solid var(--vx-primary);
+  outline-offset: 2px;
+}
+
+// En celular los paneles ocupan el ancho del encabezado, sin salirse de la pantalla.
+@media (max-width: 899px) {
+  :host {
+    position: static !important;
+  }
+
+  :host .panel {
+    right: 0;
+    left: 0;
+    width: auto;
+    min-width: 0;
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@keyframes vx-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

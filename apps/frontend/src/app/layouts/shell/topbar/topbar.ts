@@ -4,10 +4,13 @@ import { LayoutService } from '../../../core/layout/layout.service';
 import { PageTitleStrategy } from '../../../core/routing/page-title.strategy';
 import { Icon } from '../../../shared/icon/icon';
 import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle';
+import { GlobalSearch } from './global-search/global-search';
+import { Notifications } from './notifications/notifications';
+import { UserMenu } from './user-menu/user-menu';
 
 @Component({
   selector: 'app-topbar',
-  imports: [MatButtonModule, Icon, ThemeToggle],
+  imports: [GlobalSearch, MatButtonModule, Icon, Notifications, ThemeToggle, UserMenu],
   templateUrl: './topbar.html',
   styleUrl: './topbar.scss',
 })

@@ -1,0 +1,34 @@
+:host { position: relative; display: block; width: 250px; transition: width 0.45s cubic-bezier(0.22, 0.8, 0.2, 1); }
+:host:focus-within { width: min(720px, 52vw); }
+.box { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border: 1px solid var(--vx-border); border-radius: 99px; background: var(--vx-hover); color: var(--vx-muted); cursor: text; transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.box:hover { border-color: #6b5cff; }
+:host:focus-within .box { border-color: #7c5cff; box-shadow: 0 0 0 4px rgb(124 92 255 / 22%); }
+input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--vx-text); font: inherit; outline: none; }
+kbd { padding: 2px 7px; border: 1px solid var(--vx-border); border-radius: 6px; font: 600 11px inherit; white-space: nowrap; }
+.panel { width: 100%; min-width: 440px; }
+.panel > small { display: block; padding: 6px 10px; }
+small { color: var(--vx-muted); font-size: 12px; }
+ul { max-height: calc(100dvh - 180px); margin: 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-width: thin; }
+li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; cursor: pointer; }
+li.cursor { background: color-mix(in srgb, #7c5cff 24%, transparent); }
+.badge { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #2f6bff, #8a4dff); color: #fff; }
+.text { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 14px; }
+.text strong, .text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.where { flex: none; padding: 3px 10px; border-radius: 99px; background: var(--vx-hover); font-size: 11px; font-weight: 700; }
+p { margin: 0; padding: 14px 10px; color: var(--vx-muted); font-size: 13px; }
+
+@media (max-width: 899px) {
+  :host { position: static; flex: none; width: var(--round, 42px); }
+  .box { height: var(--round, 42px); }
+  /* El hueco del botón no cambia; solo la caja flota sobre la barra, así nada se corre. */
+  :host:focus-within { width: var(--round, 42px); }
+  :host:focus-within .box { position: absolute; top: 50%; right: 8px; left: 8px; z-index: 5; height: 42px; margin-top: -21px; background: light-dark(#fff, #252527); }
+  /* Con menos de 16px el teléfono acerca la pantalla al escribir. */
+  input { font-size: 16px; }
+  li { flex-wrap: wrap; row-gap: 4px; }
+  .text { flex-basis: calc(100% - 46px); }
+  .where { margin-left: 46px; }
+  .box { padding: 0 9px; }
+  :host:not(:focus-within) input, kbd { width: 0; padding: 0; opacity: 0; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) { :host { transition: none; } }
