@@ -8,31 +8,42 @@ Node 24, npm 11 y Docker Desktop encendido.
 
 ```bash
 cp .env.example .env          # cambia DB_PASSWORD
-docker compose up -d
+npm run db:up                 # PostgreSQL en Docker
 npm install --prefix apps/backend
 npm install --prefix apps/frontend
-npm run migration:run --prefix apps/backend
+npm run migrate
 ```
 
 ## Cada día
 
-```bash
-docker compose up -d
-npm run start:dev --prefix apps/backend   # http://localhost:3000/api/docs
-npm start --prefix apps/frontend          # http://localhost:4200
-```
-
-## Pruebas
+Una terminal por servicio:
 
 ```bash
-npm run test:e2e --prefix apps/backend    # necesita PostgreSQL arriba
-npm test --prefix apps/frontend
+npm run db:up
+npm run api      # http://localhost:3000/api/docs
+npm run web      # http://localhost:4200
 ```
+
+El frontend reenvía `/api` al backend con `apps/frontend/proxy.conf.json`, así que en desarrollo no hay problemas de CORS.
+
+## Pruebas y calidad
+
+```bash
+npm test         # backend (unitarias y e2e) y frontend
+npm run lint
+npm run build
+```
+
+Las pruebas e2e del backend necesitan PostgreSQL arriba.
 
 ## Migraciones
 
 ```bash
 npm run migration:generate --prefix apps/backend -- src/database/migrations/NombreDelCambio
-npm run migration:run --prefix apps/backend
+npm run migrate
 npm run migration:revert --prefix apps/backend
 ```
+
+## Variables de entorno
+
+Se validan al arrancar la API. Si falta una obligatoria, la API no inicia y dice cuál es. Ver `.env.example`.
