@@ -15,11 +15,37 @@ export class ThemeService {
     this.apply(this.current());
   }
 
-  toggle(): void {
+  /**
+   * Cambia de tema. Si el navegador lo permite, el nuevo tema se revela como una
+   * onda circular que nace en `origin` (normalmente el botón que se pulsó).
+   */
+  toggle(origin?: { x: number; y: number }): void {
     const next: ThemeMode = this.current() === 'dark' ? 'light' : 'dark';
-    this.current.set(next);
-    this.apply(next);
+    const change = () => {
+      this.current.set(next);
+      this.apply(next);
+    };
     this.save(next);
+
+    const doc = this.document as Document & {
+      startViewTransition?: (callback: () => void) => unknown;
+    };
+    const view = this.document.defaultView;
+    const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!doc.startViewTransition || reduced || !view) {
+      change();
+      return;
+    }
+
+    const x = origin?.x ?? view.innerWidth / 2;
+    const y = origin?.y ?? view.innerHeight / 2;
+    // Radio hasta la esquina más lejana: la onda siempre cubre toda la pantalla.
+    const radius = Math.hypot(Math.max(x, view.innerWidth - x), Math.max(y, view.innerHeight - y));
+    const style = this.document.documentElement.style;
+    style.setProperty('--vx-wave-x', `${x}px`);
+    style.setProperty('--vx-wave-y', `${y}px`);
+    style.setProperty('--vx-wave-r', `${radius}px`);
+    doc.startViewTransition(change);
   }
 
   private apply(mode: ThemeMode): void {
