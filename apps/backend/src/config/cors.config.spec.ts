@@ -6,12 +6,19 @@ describe('buildCorsOptions', () => {
   });
 
   it('acepta varios orígenes y limpia espacios', () => {
-    const options = buildCorsOptions({ FRONTEND_URL: 'https://vendix.com.co, https://app.vendix.com.co ,' });
-    expect(options.origin).toEqual(['https://vendix.com.co', 'https://app.vendix.com.co']);
+    const options = buildCorsOptions({
+      FRONTEND_URL: 'https://vendix.com.co, https://app.vendix.com.co ,',
+    });
+    expect(options.origin).toEqual([
+      'https://vendix.com.co',
+      'https://app.vendix.com.co',
+    ]);
   });
 
   it('nunca abre la API a cualquier origen', () => {
-    expect(buildCorsOptions({ FRONTEND_URL: 'https://vendix.com.co' }).origin).not.toBe('*');
+    expect(
+      buildCorsOptions({ FRONTEND_URL: 'https://vendix.com.co' }).origin,
+    ).not.toBe('*');
     expect(buildCorsOptions({}).origin).not.toBe(true);
   });
 });

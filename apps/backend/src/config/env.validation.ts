@@ -1,6 +1,15 @@
 import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
-import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, validateSync } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+  validateSync,
+} from 'class-validator';
 
 export class EnvironmentVariables {
   @IsOptional()
@@ -43,8 +52,12 @@ export class EnvironmentVariables {
 }
 
 /** Detiene el arranque si falta o está mal una variable. No imprime los valores. */
-export function validateEnv(config: Record<string, unknown>): Record<string, unknown> {
-  const env = plainToInstance(EnvironmentVariables, config, { enableImplicitConversion: true });
+export function validateEnv(
+  config: Record<string, unknown>,
+): Record<string, unknown> {
+  const env = plainToInstance(EnvironmentVariables, config, {
+    enableImplicitConversion: true,
+  });
   const errors = validateSync(env, { skipMissingProperties: false });
 
   if (errors.length > 0) {

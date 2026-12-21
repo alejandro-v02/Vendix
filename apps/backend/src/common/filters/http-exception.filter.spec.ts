@@ -12,14 +12,18 @@ function run(exception: unknown) {
   } as unknown as ArgumentsHost;
 
   new AllExceptionsFilter().catch(exception, host);
-  return { status, body: json.mock.calls[0][0] as Record<string, unknown> };
+  return { status, body: (json.mock.calls[0] as [Record<string, unknown>])[0] };
 }
 
 describe('AllExceptionsFilter', () => {
   it('conserva el código y los mensajes de validación', () => {
     const { status, body } = run(new BadRequestException(['email inválido']));
     expect(status).toHaveBeenCalledWith(400);
-    expect(body).toMatchObject({ statusCode: 400, message: ['email inválido'], path: '/api/prueba' });
+    expect(body).toMatchObject({
+      statusCode: 400,
+      message: ['email inválido'],
+      path: '/api/prueba',
+    });
   });
 
   it('no expone detalles de un error inesperado', () => {

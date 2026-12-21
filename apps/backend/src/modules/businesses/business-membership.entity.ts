@@ -11,7 +11,9 @@ export enum BusinessRole {
 }
 
 @Entity('business_memberships')
-@Index('uq_membership_user_business', ['userId', 'businessId'], { unique: true })
+@Index('uq_membership_user_business', ['userId', 'businessId'], {
+  unique: true,
+})
 export class BusinessMembership extends BaseEntity {
   @Column({ type: 'uuid', name: 'user_id' })
   userId!: string;

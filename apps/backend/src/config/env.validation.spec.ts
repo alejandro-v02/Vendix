@@ -8,7 +8,9 @@ describe('validateEnv', () => {
   });
 
   it('rechaza una variable obligatoria ausente', () => {
-    expect(() => validateEnv({ DB_USER: 'vendix', DB_NAME: 'vendix' })).toThrow('DB_PASSWORD');
+    expect(() => validateEnv({ DB_USER: 'vendix', DB_NAME: 'vendix' })).toThrow(
+      'DB_PASSWORD',
+    );
   });
 
   it('rechaza un puerto que no es un número', () => {

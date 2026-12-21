@@ -18,12 +18,16 @@ describe('Health (e2e)', () => {
   });
 
   it('GET /api/health responde que la base de datos está arriba', async () => {
-    const res = await request(app.getHttpServer()).get('/api/health').expect(200);
+    const res = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
     expect(res.body).toMatchObject({ status: 'ok', database: 'up' });
   });
 
   it('una ruta inexistente responde con el formato de error común', async () => {
-    const res = await request(app.getHttpServer()).get('/api/no-existe').expect(404);
+    const res = await request(app.getHttpServer())
+      .get('/api/no-existe')
+      .expect(404);
     expect(res.body).toMatchObject({ statusCode: 404, path: '/api/no-existe' });
   });
 

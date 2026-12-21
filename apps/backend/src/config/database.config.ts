@@ -6,7 +6,9 @@ import { User } from '../modules/users/user.entity';
 export const ENTITIES = [User, Business, BusinessMembership];
 
 /** Opciones únicas de conexión, compartidas por la app y la CLI de migraciones. */
-export function buildDataSourceOptions(env: NodeJS.ProcessEnv): DataSourceOptions {
+export function buildDataSourceOptions(
+  env: NodeJS.ProcessEnv,
+): DataSourceOptions {
   return {
     type: 'postgres',
     host: env.DB_HOST ?? 'localhost',

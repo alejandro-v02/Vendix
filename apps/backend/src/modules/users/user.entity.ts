@@ -8,7 +8,12 @@ export class User extends BaseEntity {
   @Column({ type: 'varchar', length: 255 })
   email!: string;
 
-  @Column({ type: 'varchar', length: 255, name: 'password_hash', select: false })
+  @Column({
+    type: 'varchar',
+    length: 255,
+    name: 'password_hash',
+    select: false,
+  })
   passwordHash!: string;
 
   @Column({ type: 'varchar', length: 120, name: 'full_name' })

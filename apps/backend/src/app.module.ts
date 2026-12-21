@@ -15,7 +15,10 @@ import { HealthController } from './modules/health/health.controller';
       validate: validateEnv,
     }),
     TypeOrmModule.forRootAsync({
-      useFactory: () => ({ ...buildDataSourceOptions(process.env), autoLoadEntities: false }),
+      useFactory: () => ({
+        ...buildDataSourceOptions(process.env),
+        autoLoadEntities: false,
+      }),
     }),
   ],
   controllers: [HealthController],
