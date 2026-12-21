@@ -37,6 +37,12 @@ Estructura objetivo:
 
 `core/` (servicios únicos), `shared/` (componentes reutilizables), `layouts/` y `features/` (una carpeta por funcionalidad, con carga diferida).
 
+## Conexión entre frontend y API
+
+- En desarrollo, `ng serve` reenvía `/api` al backend (`proxy.conf.json`).
+- En producción el frontend (Cloudflare Pages) y la API estarán en dominios distintos. La dirección se cambia con el token `API_URL` y el backend acepta los orígenes de `FRONTEND_URL` (CORS).
+- Todo error HTTP llega a las pantallas como un `ApiError` con un mensaje legible.
+
 ## Multiempresa
 
 Base de datos compartida y columna `business_id` en los recursos comerciales. El negocio activo se validará contra las membresías del usuario autenticado (fase 2).

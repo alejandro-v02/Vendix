@@ -12,6 +12,10 @@ Comprueba que la API y la base de datos responden.
 
 Todavía no hay otros endpoints. La autenticación llega en la fase 2.
 
+## CORS
+
+Solo se aceptan los orígenes de la variable `FRONTEND_URL` (varios, separados por comas). Por defecto `http://localhost:4200`.
+
 ## Errores
 
 Todos los errores tienen la misma forma. Un error inesperado responde 500 sin detalles internos; el detalle queda en el log del servidor.

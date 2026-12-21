@@ -19,3 +19,5 @@
 | 15 | El tema claro conserva el fondo blanco azulado | Se aprobó tal como está |
 | 16 | Los importes se muestran con un pipe `cop` sin decimales | Los pesos colombianos no usan centavos en el día a día; el dato sigue guardado con 2 decimales |
 | 17 | Las etiquetas de estado siempre incluyen texto | El color solo no basta para personas con daltonismo |
+| 18 | Proxy de desarrollo y CORS por variable de entorno | Sin CORS en desarrollo; en producción solo los dominios autorizados, nunca `*` |
+| 19 | Las migraciones generadas no pasan por el linter | Son historial: reformatearlas no aporta y ensucia el diff |
