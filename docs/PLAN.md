@@ -24,6 +24,18 @@
 | 6 | Componentes compartidos y estados de carga y vacíos | Hecho |
 | 7 | Conexión del frontend con la API y cierre de la fase | Hecho |
 
+## Semanas 2 y 3
+
+| Día | Trabajo | Estado |
+|---|---|---|
+| 1 | Registro, inicio de sesión y token | En curso |
+| 2 | Crear negocios; quien lo crea queda como OWNER | Pendiente |
+| 3 | Aislamiento de datos por negocio | Pendiente |
+| 4 | Roles y permisos | Pendiente |
+| 5 | Renovación de sesión y límite de intentos | Pendiente |
+| 6 | Acceso y registro en el frontend | Pendiente |
+| 7 | Gestión de usuarios del negocio y cierre | Pendiente |
+
 ## Reglas
 
 - No se avanza de fase con errores pendientes.

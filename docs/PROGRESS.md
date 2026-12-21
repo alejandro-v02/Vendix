@@ -56,6 +56,13 @@
 
 Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API con validación y errores comunes, frontend con tema, layout, componentes y conexión a la API.
 
+## Semana 1, ajuste visual (21 dic)
+
+- Módulos de muestra con datos simulados: punto de venta, compras, clientes, gastos, reportes, catálogo, usuarios, planes, configuración y acceso.
+- Encabezado con buscador general, notificaciones y cuenta; menú lateral con indicador deslizante.
+- Diseño revisado en escritorio, tableta y teléfono (tamaños simulados).
+- Probado: 52 pruebas del frontend y build.
+
 ## Pendiente para la Fase 2
 
 - Decidir el índice parcial para `email` y `slug` (ver DATABASE.md).
