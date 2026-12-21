@@ -15,7 +15,8 @@ export type Tone = 'good' | 'warn' | 'bad' | 'neutral';
       padding: 4px 10px;
       border-radius: 99px;
       background: color-mix(in srgb, var(--tone) 16%, transparent);
-      color: var(--tone);
+      /* En el tema claro el texto se oscurece un poco para que siga siendo legible sobre colores vivos. */
+      color: light-dark(color-mix(in srgb, var(--tone) 62%, #000), var(--tone));
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
