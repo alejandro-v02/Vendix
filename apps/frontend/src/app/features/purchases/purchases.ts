@@ -41,7 +41,7 @@ import { DemoStore } from '../../core/data/demo-store';
     .column > header { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px; border-bottom: 3px solid; border-image: linear-gradient(90deg, var(--a), var(--b)) 1; }
     h3 { margin: 0; font-size: 15px; }
     .count { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; font-size: 13px; font-weight: 800; }
-    .order { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; cursor: grab; transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.2, 1), border-color 0.4s ease; }
+    .order { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.2, 1), border-color 0.4s ease; }
     .order:hover { transform: translateY(-3px) rotate(-0.6deg); border-color: var(--a); }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     p { margin: 0; color: var(--vx-muted); font-size: 13px; }
