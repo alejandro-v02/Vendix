@@ -1,28 +1,30 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import { TEAM } from '../../core/data/demo-data';
 import { SearchFocus } from '../../core/search/search-focus';
 import { Card } from '../../shared/card/card';
 import { StatusPill } from '../../shared/status-pill/status-pill';
+import { FormModal } from '../../shared/form-modal/form-modal';
+import { INVITE_FORM } from '../../shared/form-modal/forms';
+import { DemoStore } from '../../core/data/demo-store';
 
 /** Equipo: lista de miembros a la izquierda y sus permisos a la derecha. Datos simulados. */
 @Component({
   selector: 'app-team',
-  imports: [Card, StatusPill],
+  imports: [FormModal, Card, StatusPill],
   template: `
     <header class="vx-intro">
       <h2>Equipo y permisos</h2>
       <app-status-pill>Datos de ejemplo</app-status-pill>
-      <button type="button" class="vx-action">Invitar usuario</button>
+      <button type="button" class="vx-action" (click)="form.set(true)">Invitar usuario</button>
     </header>
 
     <div class="split">
       <ul class="members vx-stagger">
-        @for (m of members; track m.name) {
+        @for (m of members(); track m.name) {
           <li>
             <button type="button" class="vx-glass" [style.--a]="m.a" [style.--b]="m.b" [class.active]="selected() === m" [attr.aria-pressed]="selected() === m" (click)="selected.set(m)">
               <span class="avatar" aria-hidden="true">{{ m.name[0] }}</span>
               <span class="who"><strong>{{ m.name }}</strong><small>{{ m.role }}</small></span>
-              <app-status-pill [tone]="m.online ? 'good' : 'neutral'">{{ m.online ? 'En línea' : 'Ausente' }}</app-status-pill>
+              <app-status-pill [tone]="m.invited ? 'warn' : m.online ? 'good' : 'neutral'">{{ m.invited ? 'Invitación enviada' : m.online ? 'En línea' : 'Ausente' }}</app-status-pill>
             </button>
           </li>
         }
@@ -37,6 +39,7 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
         }
       </app-card>
     </div>
+    <app-form-modal [(open)]="form" [spec]="spec" (submitted)="invite($event.values)" />
   `,
   styles: `
     .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
@@ -45,7 +48,7 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
     .members button:hover { transform: translateX(4px); border-color: var(--a); }
     .members button.active { border-color: var(--a); }
     .members button:focus-visible { outline: 2px solid var(--vx-primary); outline-offset: 2px; }
-    .avatar { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 16px; background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; font: 800 18px Sora, system-ui, sans-serif; }
+    .avatar { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 16px; background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; font: 800 18px Inter, system-ui, sans-serif; }
     .who { display: flex; flex: 1; flex-direction: column; }
     small { color: var(--vx-muted); }
     .permission { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--vx-border); font-size: 14px; }
@@ -66,7 +69,10 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
   `,
 })
 export class Team {
-  protected readonly members = TEAM;
+  private readonly store = inject(DemoStore);
+  protected readonly form = signal(false);
+  protected readonly spec = INVITE_FORM;
+  protected readonly members = this.store.team;
 
   protected readonly permissions = [
     { name: 'Registrar ventas', level: 1 },
@@ -76,12 +82,17 @@ export class Team {
     { name: 'Cambiar el plan', level: 4 },
   ];
 
-  protected readonly selected = signal(this.members[1]);
+  protected readonly selected = signal(this.members()[1]);
+
+  protected invite(values: Record<string, string>): void {
+    this.store.invite(values);
+    this.selected.set(this.members()[this.members().length - 1]);
+  }
 
   constructor() {
     const found = inject(SearchFocus).found('/usuarios');
     effect(() => {
-      const member = this.members.find((m) => m.name === found());
+      const member = this.members().find((m) => m.name === found());
       if (member) this.selected.set(member);
     });
   }

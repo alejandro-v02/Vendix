@@ -1,26 +1,32 @@
-import { Component, computed, signal } from '@angular/core';
-import { CUSTOMERS } from '../../core/data/demo-data';
+import { Component, computed, signal, inject } from '@angular/core';
 import { injectFound } from '../../core/search/search-focus';
 import { injectCardGrid } from '../../core/layout/page-size';
 import { Pager } from '../../shared/pager/pager';
 import { StatusPill } from '../../shared/status-pill/status-pill';
+import { FormModal } from '../../shared/form-modal/form-modal';
+import { CUSTOMER_FORM } from '../../shared/form-modal/forms';
+import { DemoStore } from '../../core/data/demo-store';
+import { ToastService } from '../../core/notifications/toast.service';
+import { CopPipe } from '../../shared/pipes/cop.pipe';
+import { FormSpec } from '../../shared/form-modal/form-types';
 
 /** Clientes como tarjetas de contacto, con buscador. Datos simulados. */
 @Component({
   selector: 'app-customers',
-  imports: [Pager, StatusPill],
+  imports: [CopPipe, FormModal, Pager, StatusPill],
   template: `
     <header class="vx-intro">
       <h2>Tus clientes</h2>
       <app-status-pill>Datos de ejemplo</app-status-pill>
-      <button type="button" class="vx-action">Nuevo cliente</button>
+      <button type="button" class="vx-action" (click)="form.set(true)">Nuevo cliente</button>
+      <button type="button" class="ghost" [disabled]="!store.debtors().length" (click)="payment.set(true)">Registrar abono</button>
     </header>
 
     <div class="vx-glass toolbar">
       <input type="search" placeholder="Buscar por nombre…" aria-label="Buscar cliente" (input)="query.set($any($event.target).value); page.set(0)" />
       <span><strong>248</strong> clientes</span>
       <span><strong>31</strong> nuevos este mes</span>
-      <span><strong>$ 420.000</strong> por cobrar</span>
+      <span><strong>{{ store.totalDebt() | cop }}</strong> por cobrar</span>
     </div>
 
     <div class="people vx-stagger" [style.--cols]="grid().cols" [style.--rows]="grid().rows">
@@ -41,17 +47,23 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
     </div>
 
     <app-pager [page]="current()" [pages]="pages()" (pageChange)="page.set($event)" />
+    <app-form-modal [(open)]="form" [spec]="spec" (submitted)="store.addCustomer($event.values)" />
+    <app-form-modal [(open)]="payment" [spec]="paymentSpec()" (submitted)="pay($event.values)" />
   `,
   styles: `
+    .ghost { min-height: 42px; padding: 0 18px; border: 1px solid var(--vx-border); border-radius: 12px; background: transparent; color: var(--vx-text); font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; transition: border-color 0.3s ease, opacity 0.3s ease; }
+    .ghost:hover:not(:disabled) { border-color: var(--vx-primary); }
+    .ghost:disabled { opacity: 0.45; cursor: default; }
+    .ghost:focus-visible { outline: 2px solid var(--vx-primary); outline-offset: 2px; }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; padding: 12px 18px; margin-bottom: 16px; color: var(--vx-muted); font-size: 13px; }
-    .toolbar strong { color: var(--vx-text); font: 700 17px Sora, system-ui, sans-serif; }
+    .toolbar strong { color: var(--vx-text); font: 700 17px Inter, system-ui, sans-serif; }
     input { flex: 1; min-width: 200px; min-height: 42px; padding: 0 16px; border: 1px solid var(--vx-border); border-radius: 99px; background: var(--vx-hover); color: var(--vx-text); font: inherit; transition: border-color 0.3s ease; }
     input:focus { border-color: var(--vx-primary); outline: none; }
     .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
     .person { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 18px 18px; text-align: center; transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.2, 1), border-color 0.4s ease; }
     .person::before { content: ''; align-self: stretch; height: 64px; margin: 0 -18px; background: linear-gradient(120deg, var(--a), var(--b)); opacity: 0.85; }
     .person:hover { transform: translateY(-4px); border-color: var(--a); }
-    .avatar { display: grid; place-items: center; width: 68px; height: 68px; margin-top: -42px; border: 4px solid var(--vx-bg); border-radius: 50%; background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; font: 800 20px Sora, system-ui, sans-serif; transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.5, 1); }
+    .avatar { display: grid; place-items: center; width: 68px; height: 68px; margin-top: -42px; border: 4px solid var(--vx-bg); border-radius: 50%; background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; font: 800 20px Inter, system-ui, sans-serif; transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.5, 1); }
     .person:hover .avatar { transform: scale(1.08); }
     h3 { margin: 0; font-size: 16px; }
     p { margin: 0; color: var(--vx-muted); font-size: 13px; }
@@ -106,11 +118,36 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
   `,
 })
 export class Customers {
+  protected readonly store = inject(DemoStore);
+  protected readonly form = signal(false);
+  protected readonly spec = CUSTOMER_FORM;
+  protected readonly payment = signal(false);
+  private readonly toast = inject(ToastService);
+
+  /** El formulario de abono ofrece solo a quienes deben. */
+  protected readonly paymentSpec = computed<FormSpec>(() => ({
+    title: 'Registrar abono',
+    subtitle: 'El cliente paga una parte o toda su deuda. Si cubre todo, queda al día.',
+    icon: 'wallet',
+    accent: 'var(--vx-good)',
+    submitLabel: 'Registrar abono',
+    success: 'Abono registrado',
+    fields: [
+      { key: 'customer', label: 'Cliente', kind: 'select', required: true, options: this.store.debtors().map((d) => d.name), wide: true },
+      { key: 'amount', label: 'Valor del abono', kind: 'money', required: true, placeholder: '50000', hint: 'Si pasa de lo que debe, se toma solo la deuda.' },
+      { key: 'method', label: 'Medio de pago', kind: 'select', options: ['Efectivo', 'Nequi', 'Transferencia'] },
+    ],
+  }));
+
+  protected pay(values: Record<string, string>): void {
+    const left = this.store.payDebt(values['customer'], Number(values['amount']) || 0);
+    if (left === 0) this.toast.success(values['customer'] + ' quedó al día');
+  }
   protected readonly query = signal('');
 
   protected readonly visible = computed(() => {
     const q = this.query().trim().toLowerCase();
-    return CUSTOMERS.filter((c) => c.name.toLowerCase().includes(q));
+    return this.store.customers().filter((c) => c.name.toLowerCase().includes(q));
   });
 
   protected readonly grid = injectCardGrid();
@@ -118,7 +155,7 @@ export class Customers {
   protected readonly page = signal(0);
   protected readonly pages = computed(() => Math.max(1, Math.ceil(this.visible().length / this.pageSize())));
   protected readonly current = computed(() => Math.min(this.page(), this.pages() - 1));
-  protected readonly found = injectFound('/clientes', () => CUSTOMERS, (c) => c.name, this.pageSize, this.page, () => this.query.set(''));
+  protected readonly found = injectFound('/clientes', () => this.store.customers(), (c) => c.name, this.pageSize, this.page, () => this.query.set(''));
   protected readonly rows = computed(() =>
     this.visible().slice(this.current() * this.pageSize(), (this.current() + 1) * this.pageSize()),
   );

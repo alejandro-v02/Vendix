@@ -1,21 +1,23 @@
-import { Component, inject } from '@angular/core';
-import { PURCHASES } from '../../core/data/demo-data';
+import { Component, inject, signal } from '@angular/core';
 import { SearchFocus } from '../../core/search/search-focus';
 import { StatusPill } from '../../shared/status-pill/status-pill';
+import { FormModal } from '../../shared/form-modal/form-modal';
+import { PURCHASE_FORM } from '../../shared/form-modal/forms';
+import { DemoStore } from '../../core/data/demo-store';
 
 /** Compras como tablero: cada columna es un estado de la orden. Datos simulados. */
 @Component({
   selector: 'app-purchases',
-  imports: [StatusPill],
+  imports: [FormModal, StatusPill],
   template: `
     <header class="vx-intro">
       <h2>Compras a proveedores</h2>
       <app-status-pill>Datos de ejemplo</app-status-pill>
-      <button type="button" class="vx-action">Nueva compra</button>
+      <button type="button" class="vx-action" (click)="form.set(true)">Nueva compra</button>
     </header>
 
     <div class="board vx-stagger">
-      @for (col of columns; track col.title) {
+      @for (col of columns(); track col.title) {
         <section class="column" [style.--a]="col.a" [style.--b]="col.b">
           <header>
             <h3>{{ col.title }}</h3>
@@ -31,6 +33,7 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
         </section>
       }
     </div>
+    <app-form-modal [(open)]="form" [spec]="spec" (submitted)="store.addPurchase($event.values, $event.lines)" />
   `,
   styles: `
     .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; align-items: start; }
@@ -43,7 +46,7 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     p { margin: 0; color: var(--vx-muted); font-size: 13px; }
     small { color: var(--vx-muted); font-size: 12px; }
-    .total { font: 700 17px Sora, system-ui, sans-serif; }
+    .total { font: 700 17px Inter, system-ui, sans-serif; }
 
     @media (min-width: 900px) {
       .vx-intro { flex: none; }
@@ -57,6 +60,9 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
   `,
 })
 export class Purchases {
-  protected readonly columns = PURCHASES;
+  protected readonly store = inject(DemoStore);
+  protected readonly form = signal(false);
+  protected readonly spec = PURCHASE_FORM;
+  protected readonly columns = this.store.purchases;
   protected readonly found = inject(SearchFocus).found('/compras');
 }

@@ -1,18 +1,20 @@
-import { Component, inject } from '@angular/core';
-import { EXPENSES } from '../../core/data/demo-data';
+import { Component, inject, signal } from '@angular/core';
 import { SearchFocus } from '../../core/search/search-focus';
 import { Card } from '../../shared/card/card';
 import { StatusPill } from '../../shared/status-pill/status-pill';
+import { FormModal } from '../../shared/form-modal/form-modal';
+import { EXPENSE_FORM } from '../../shared/form-modal/forms';
+import { DemoStore } from '../../core/data/demo-store';
 
 /** Gastos: dona por categoría y línea de tiempo de movimientos. Datos simulados. */
 @Component({
   selector: 'app-expenses',
-  imports: [Card, StatusPill],
+  imports: [FormModal, Card, StatusPill],
   template: `
     <header class="vx-intro">
       <h2>Gastos del negocio</h2>
       <app-status-pill>Datos de ejemplo</app-status-pill>
-      <button type="button" class="vx-action">Registrar gasto</button>
+      <button type="button" class="vx-action" (click)="form.set(true)">Registrar gasto</button>
     </header>
 
     <div class="layout vx-stagger">
@@ -29,7 +31,7 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
 
       <app-card style="--accent: var(--vx-bad)" heading="Movimientos" subtitle="Los más recientes">
         <ol class="timeline">
-          @for (m of moves; track m.title) {
+          @for (m of moves(); track m.title) {
             <li [class.vx-found]="found() === m.title" [style.--a]="m.color">
               <div>
                 <strong>{{ m.title }}</strong>
@@ -44,6 +46,7 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
         </ol>
       </app-card>
     </div>
+    <app-form-modal [(open)]="form" [spec]="spec" (submitted)="store.addExpense($event.values)" />
   `,
   styles: `
     .layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
@@ -52,7 +55,7 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
     .donut::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#ffb300 0, #ff5a36 52%, #00c6ff 52%, #2f6bff 74%, #ff3d8b 74%, #8a4dff 90%, #b6f23a 90%, #00e0a8 100%); -webkit-mask-image: conic-gradient(#000 var(--vx-sweep), transparent 0); mask-image: conic-gradient(#000 var(--vx-sweep), transparent 0); animation: vx-sweep 1.4s cubic-bezier(0.65, 0, 0.25, 1) 0.2s backwards; }
     .hole { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 158px; height: 158px; border-radius: 50%; background: light-dark(#fff, #1c1c1e); }
     .hole > * { animation: vx-hole 0.6s ease 0.5s backwards; }
-    .hole strong { font: 700 20px Sora, system-ui, sans-serif; }
+    .hole strong { font: 700 20px Inter, system-ui, sans-serif; }
     small { color: var(--vx-muted); font-size: 12px; }
     ul, ol { margin: 0; padding: 0; list-style: none; }
     .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; font-size: 13px; }
@@ -83,6 +86,9 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
   `,
 })
 export class Expenses {
+  protected readonly store = inject(DemoStore);
+  protected readonly form = signal(false);
+  protected readonly spec = EXPENSE_FORM;
   protected readonly categories = [
     { name: 'Arriendo', pct: 52, color: 'linear-gradient(135deg, #ffb300, #ff5a36)' },
     { name: 'Servicios', pct: 22, color: 'linear-gradient(135deg, #00c6ff, #2f6bff)' },
@@ -90,6 +96,6 @@ export class Expenses {
     { name: 'Otros', pct: 10, color: 'linear-gradient(135deg, #b6f23a, #00e0a8)' },
   ];
 
-  protected readonly moves = EXPENSES;
+  protected readonly moves = this.store.expenses;
   protected readonly found = inject(SearchFocus).found('/gastos');
 }

@@ -1,6 +1,8 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { SearchFocus } from '../../core/search/search-focus';
 import { ThemeMode, ThemeService } from '../../core/theme/theme.service';
+import { DemoStore } from '../../core/data/demo-store';
+import { ToastService } from '../../core/notifications/toast.service';
 import { Icon, IconName } from '../../shared/icon/icon';
 import { Select } from '../../shared/select/select';
 import { StatusPill } from '../../shared/status-pill/status-pill';
@@ -17,6 +19,9 @@ type Section = 'negocio' | 'ventas' | 'avisos' | 'apariencia';
 })
 export class Settings {
   protected readonly theme = inject(ThemeService);
+  private readonly store = inject(DemoStore);
+  private readonly toast = inject(ToastService);
+  protected readonly confirmReset = signal(false);
 
   protected readonly sections: { id: Section; label: string; help: string; icon: IconName; color: string }[] = [
     { id: 'negocio', label: 'Tu negocio', help: 'Nombre, ciudad y catálogo', icon: 'store', color: 'linear-gradient(135deg, #00c6ff, #2f6bff)' },
@@ -73,6 +78,12 @@ export class Settings {
 
   protected step(delta: number): void {
     this.lowStock.update((n) => Math.min(50, Math.max(1, n + delta)));
+  }
+
+  protected reset(): void {
+    this.store.reset();
+    this.confirmReset.set(false);
+    this.toast.success('Datos de ejemplo restablecidos');
   }
 
   protected chooseTheme(mode: ThemeMode): void {

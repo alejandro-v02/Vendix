@@ -50,6 +50,15 @@
                 <strong>{{ t.label }}</strong>
               </button>
             }
+            <div class="reset">
+              <span>Los datos de ejemplo que registras se guardan en este navegador.</span>
+              @if (confirmReset()) {
+                <button type="button" class="danger" (click)="reset()">Sí, borrar y restablecer</button>
+                <button type="button" class="plain" (click)="confirmReset.set(false)">Cancelar</button>
+              } @else {
+                <button type="button" class="plain" (click)="confirmReset.set(true)">Restablecer datos de ejemplo</button>
+              }
+            </div>
           }
         }
       </div>
