@@ -70,6 +70,18 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Índices únicos parciales: un correo o `slug` borrado se puede volver a usar (migración nueva).
 - Probado: 17 pruebas unitarias y 7 e2e del backend; la migración aplica y se revierte.
 
+## Semana 2, ajuste visual y simulación (21 dic)
+
+- Tipografía Inter en toda la interfaz; iconos de línea para la ropa en lugar de emojis.
+- Tablas sin scroll: las filas se ajustan a la altura disponible y el resto se pagina.
+- Ventanas emergentes propias (sin scroll, adaptadas a pantallas grandes y pequeñas) para todos los botones de los módulos.
+- Negocio simulado en memoria con persistencia en el navegador: vender descuenta stock, comprar lo repone, fiar deja deuda; se puede anular una venta y registrar abonos. Botón para restablecer los datos de ejemplo.
+- Punto de venta rediseñado: tarjetas compactas que se ajustan a la pantalla, buscador y filtros por categoría.
+- Avisos propios con cristal, línea que se agota y salida suave.
+- Buscador general conectado a los datos vivos.
+- Tabla de roles y permisos en `docs/ROLES.md`.
+- Probado: 60 pruebas del frontend, build y recorrido de todas las pantallas en cinco tamaños y dos temas, sin scroll ni errores de consola.
+
 ## Pendiente para la Fase 2
 
 - Negocios, aislamiento por `business_id`, roles y permisos.
