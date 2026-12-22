@@ -99,7 +99,7 @@ function smooth(points: { x: number; y: number }[]): string {
     dl { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
     dt { display: flex; align-items: center; gap: 6px; color: var(--vx-muted); font-size: 12px; }
     dt::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); }
-    dd { margin: 2px 0 0; font: 700 18px Sora, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    dd { margin: 2px 0 0; font: 700 18px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
     .in { --dot: linear-gradient(135deg, #00c6ff, #8a4dff); }
     .out { --dot: linear-gradient(135deg, #ffb300, #ff3d8b); }
     .net { --dot: linear-gradient(135deg, #00e0a8, #b6f23a); }

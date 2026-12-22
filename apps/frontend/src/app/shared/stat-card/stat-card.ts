@@ -59,7 +59,7 @@ import { StatusPill, Tone } from '../status-pill/status-pill';
     }
     .stat:hover .badge { transform: scale(1.08) rotate(-6deg); }
     .label { flex: 1; min-width: 0; color: var(--vx-muted); font-size: 14px; font-weight: 600; }
-    .value { font: 700 30px Sora, system-ui, sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .value { font: 700 30px Inter, system-ui, sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .range { overflow: hidden; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--a) 16%, transparent); }
     .meter {
       display: block; height: 100%; border-radius: 4px; transform-origin: left;

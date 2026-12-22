@@ -21,7 +21,7 @@ import { Icon } from '../../../../shared/icon/icon';
   styleUrls: ['../_panel.scss'],
   styles: `
     :host { position: relative; }
-    .avatar { flex: none; width: var(--round, 42px); height: var(--round, 42px); border: 0; border-radius: 50%; background: linear-gradient(135deg, #2f6bff, #8a4dff); color: #fff; font: 800 16px Sora, system-ui, sans-serif; cursor: pointer; }
+    .avatar { flex: none; width: var(--round, 42px); height: var(--round, 42px); border: 0; border-radius: 50%; background: linear-gradient(135deg, #2f6bff, #8a4dff); color: #fff; font: 800 16px Inter, system-ui, sans-serif; cursor: pointer; }
     .panel { display: flex; flex-direction: column; width: 230px; }
     p { display: flex; flex-direction: column; margin: 0 0 6px; padding: 8px 10px 12px; border-bottom: 1px solid var(--vx-border); }
     small { color: var(--vx-muted); font-size: 12px; }

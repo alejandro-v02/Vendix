@@ -26,7 +26,7 @@ import { Component, computed, input } from '@angular/core';
     h3 { margin: 0; font-size: 15px; }
     .store { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 12px; overflow: hidden; border: 1px solid var(--vx-border); border-radius: 16px; text-align: center; }
     .banner { align-self: stretch; height: 62px; background: linear-gradient(120deg, #2f6bff, #8a4dff 55%, #ff3d8b); }
-    .avatar { position: relative; display: grid; place-items: center; width: 52px; height: 52px; margin-top: -28px; border: 3px solid light-dark(#fff, #1c1c1e); border-radius: 16px; background: linear-gradient(135deg, #00c6ff, #2f6bff); color: #fff; font: 700 17px Sora, system-ui, sans-serif; }
+    .avatar { position: relative; display: grid; place-items: center; width: 52px; height: 52px; margin-top: -28px; border: 3px solid light-dark(#fff, #1c1c1e); border-radius: 16px; background: linear-gradient(135deg, #00c6ff, #2f6bff); color: #fff; font: 700 17px Inter, system-ui, sans-serif; }
     strong { max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     small { color: var(--vx-muted); font-size: 12px; }
     code { max-width: 90%; margin-top: 4px; padding: 3px 10px; overflow: hidden; border-radius: 20px; background: var(--vx-hover); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }

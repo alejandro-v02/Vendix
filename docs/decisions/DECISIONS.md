@@ -9,7 +9,7 @@
 | 5 | Base compartida con `business_id` | Más simple y barata que una base por negocio |
 | 6 | `synchronize: false` | El esquema solo cambia con migraciones revisables |
 | 7 | Fechas en UTC y dinero en `numeric` | Evita errores de zona horaria y de precisión |
-| 8 | Azul `#2F6BFF`, tipografías Sora y Plus Jakarta Sans, estilo liquid glass | Identidad visual aprobada |
+| 8 | Azul `#2F6BFF`, tipografía Inter (títulos, cifras y texto), estilo liquid glass | Identidad visual aprobada |
 | 9 | Colores con `light-dark()` y `color-scheme` | Un solo juego de tokens sirve a Material y a los estilos propios |
 | 10 | El tema inicial sigue al sistema y se recuerda la elección | Respeta la preferencia de cada persona |
 | 11 | Un `TitleStrategy` propio publica el título de la ruta | La pestaña del navegador y la barra superior usan una sola fuente |
