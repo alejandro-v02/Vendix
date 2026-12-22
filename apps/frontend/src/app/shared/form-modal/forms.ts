@@ -88,13 +88,13 @@ export const EXPENSE_FORM: FormSpec = {
 export const PURCHASE_FORM: FormSpec = {
   large: true,
   title: 'Nueva compra',
-  subtitle: 'Registra lo que le compras a un proveedor; el stock sube al guardar.',
+  subtitle: 'Registra lo que compraste, a un proveedor o en cualquier lado; el stock sube al guardar.',
   icon: 'truck',
   accent: 'var(--vx-good)',
   submitLabel: 'Registrar compra',
   success: 'Compra registrada',
   fields: [
-    { key: 'supplier', label: 'Proveedor', kind: 'select', options: SUPPLIERS, required: true },
+    { key: 'supplier', label: 'Proveedor o lugar de compra', kind: 'text', suggestions: SUPPLIERS, placeholder: 'Ej. Plaza, Don Pedro, Almacén Central', hint: 'Opcional: si no tienes proveedor fijo, déjalo vacío y queda como compra sin proveedor.' },
     { key: 'date', label: 'Fecha de la compra', kind: 'date', required: true },
     { key: 'invoice', label: 'N.º de factura del proveedor', kind: 'text', placeholder: 'FV-0001' },
     { key: 'method', label: 'Cómo se pagó', kind: 'select', options: ['Efectivo', 'Transferencia', 'Tarjeta', 'A crédito'] },

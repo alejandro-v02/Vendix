@@ -69,9 +69,12 @@ function localToday(): string {
                   <label class="label" [for]="'f-' + f.key">{{ f.label }}{{ f.required ? ' *' : '' }}</label>
                   <div class="control" [class.money]="f.kind === 'money'">
                     @if (f.kind === 'money') { <span aria-hidden="true">$</span> }
-                    <input [id]="'f-' + f.key" [type]="f.kind === 'money' ? 'number' : f.kind" [attr.min]="f.kind === 'money' || f.kind === 'number' ? 0 : null"
+                    <input [id]="'f-' + f.key" [type]="f.kind === 'money' ? 'number' : f.kind" [attr.min]="f.kind === 'money' || f.kind === 'number' ? 0 : null" [attr.list]="f.suggestions ? 'dl-' + f.key : null"
                       [placeholder]="f.placeholder ?? ''" [value]="values()[f.key]" [attr.aria-invalid]="errors()[f.key] ? true : null"
                       (input)="set(f.key, $any($event.target).value)" />
+                    @if (f.suggestions) {
+                      <datalist [id]="'dl-' + f.key">@for (s of f.suggestions; track s) {<option [value]="s"></option>}</datalist>
+                    }
                   </div>
                 }
               }

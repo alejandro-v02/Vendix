@@ -13,6 +13,8 @@ export interface FormField {
   hint?: string;
   /** Opciones de `select`, `choice` y `lines` (productos). */
   options?: readonly string[];
+  /** Sugerencias de un campo de texto: se puede escribir algo distinto. */
+  suggestions?: readonly string[];
   /** Explicación de cada opción de `choice`, por ejemplo qué puede hacer cada rol. */
   optionHints?: Readonly<Record<string, string>>;
   /** Ocupa las dos columnas. */
