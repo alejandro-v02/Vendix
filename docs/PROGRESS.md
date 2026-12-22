@@ -89,6 +89,15 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Listar los negocios de la sesión (`GET /api/businesses`) con el rol de la persona; cada una ve solo los suyos.
 - Probado: 30 pruebas unitarias y 14 e2e del backend; lint y build limpios. No hay migración: las tablas ya existían.
 
+## Compras sin proveedor fijo (panel simulado)
+
+- El proveedor es opcional y de texto libre: quien compra en la plaza o a un vecino registra la compra como "Compra sin proveedor".
+- Una compra tiene estado (por confirmar, en camino, recibida, anulada); solo al recibirla sube el stock y se guarda el último costo.
+- Productos nuevos desde la misma compra: se crean con precio sugerido (costo + 30 %) y aparecen en la caja.
+- Cuentas por pagar: pagos parciales al proveedor, saldo visible y aviso si se vende por debajo del costo.
+- Anular una compra devuelve el stock; si parte ya se vendió, no deja y lo explica.
+- Los formularios ahora tienen id propio (con dos en una pantalla, el botón de enviar disparaba el otro), validan cantidades y valores en cero, y esconden los datos opcionales tras "Más datos" para no hacer scroll en el celular.
+
 ## Pendiente para la Fase 2
 
 - Aislamiento por `business_id`, roles y permisos.
