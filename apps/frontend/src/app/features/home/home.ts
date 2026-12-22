@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { DemoStore } from '../../core/data/demo-store';
 import { Card } from '../../shared/card/card';
 import { CopPipe } from '../../shared/pipes/cop.pipe';
 import { StatCard } from '../../shared/stat-card/stat-card';
@@ -28,7 +29,7 @@ interface Day {
 
 
     <div class="stats vx-stagger">
-      @for (stat of stats; track stat.label) {
+      @for (stat of stats(); track stat.label) {
         <app-stat-card [style.--accent]="stat.accent" [style.--accent-2]="stat.accent2" [label]="stat.label" [value]="stat.value" [delta]="stat.delta" [tone]="stat.tone" [hint]="stat.hint" [icon]="stat.icon" [progress]="stat.progress" />
       }
     </div>
@@ -50,14 +51,14 @@ interface Day {
 
       <app-card style="--accent: var(--vx-warn)" heading="Poco stock" subtitle="Reabastece pronto">
         <ul class="low">
-          @for (item of low; track item.name) {
+          @for (item of low(); track item.name) {
             <li>
               <span>{{ item.name }}</span>
-              <app-status-pill [tone]="item.left <= 2 ? 'bad' : 'warn'">{{ item.left }} und.</app-status-pill>
+              <app-status-pill [tone]="item.left <= 2 ? 'bad' : 'warn'">{{ item.left === 0 ? 'Agotado' : item.left + ' und.' }}</app-status-pill>
             </li>
           }
         </ul>
-        <p class="total">Valor del inventario: <strong>{{ 18450000 | cop }}</strong></p>
+        <p class="total">Valor del inventario: <strong>{{ store.inventoryValue() | cop }}</strong></p>
       </app-card>
     </div>
 
@@ -97,7 +98,7 @@ interface Day {
     .tip { position: fixed; z-index: 30; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; width: 172px; padding: 12px 14px; border: 1px solid light-dark(rgb(110 125 160 / 40%), rgb(255 255 255 / 22%)); border-radius: 16px; background: light-dark(rgb(255 255 255 / 30%), rgb(28 28 30 / 30%)); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); pointer-events: none; visibility: hidden; opacity: 0; transform: translate(-50%, calc(-100% - 6px)); transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 0.8, 0.2, 1), visibility 0s 0.35s; }
     .tip.show { visibility: visible; opacity: 1; transform: translate(-50%, calc(-100% - 14px)); transition-delay: 0s; }
     .tip-day { color: var(--vx-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-    .tip strong { font: 700 19px Sora, system-ui, sans-serif; letter-spacing: -0.02em; }
+    .tip strong { font: 700 19px Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
     .tip-row { display: flex; align-items: center; gap: 7px; color: var(--vx-muted); font-size: 12px; }
     .tip-row i { width: 6px; height: 6px; border-radius: 50%; background: var(--vx-primary); }
     .tip-row:last-child i { background: var(--vx-good); }
@@ -117,7 +118,7 @@ interface Day {
       .panels > :first-child { grid-column: span 5; }
       .panels > :last-child { grid-column: span 3; }
       .bars { flex: 1; height: auto; min-height: 60px; }
-      .low { flex: 1; justify-content: space-evenly; min-height: 0; overflow: auto; }
+      .low { flex: 1; justify-content: space-evenly; min-height: 0; overflow: hidden; }
       .low li { padding: 2px 8px; font-size: 13px; }
       .total { margin-top: 6px; }
     }
@@ -158,12 +159,24 @@ export class Home {
     this.visible.set(false);
   }
 
-  protected readonly stats = [
-    { label: 'Ventas de hoy', icon: 'money' as const, progress: 76, hint: '76 % de la meta diaria', value: '$ 1.284.000', delta: '+12 %', tone: 'good' as const, accent: 'var(--vx-primary)', accent2: 'var(--vx-cyan)' },
-    { label: 'Ganancia', icon: 'chart' as const, progress: 64, hint: '64 % de la meta', value: '$ 418.500', delta: '+8 %', tone: 'good' as const, accent: 'var(--vx-good)', accent2: 'var(--vx-lime)' },
-    { label: 'Gastos', icon: 'wallet' as const, progress: 32, hint: '32 % del presupuesto', value: '$ 96.000', delta: '-3 %', tone: 'neutral' as const, accent: 'var(--vx-warn)', accent2: 'var(--vx-bad)' },
-    { label: 'Ventas realizadas', icon: 'receipt' as const, progress: 82, hint: '82 % de la meta', value: '37', delta: '+5', tone: 'good' as const, accent: 'var(--vx-violet)', accent2: 'var(--vx-pink)' },
-  ];
+  protected readonly store = inject(DemoStore);
+  private static readonly DAILY_GOAL = 1_690_000;
+  private readonly money = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
+
+  /** Las cifras del día salen del negocio simulado: cada venta que cobras las mueve. */
+  protected readonly stats = computed(() => {
+    const sold = this.store.salesToday();
+    const added = this.store.sales().length;
+    const pct = (n: number, goal: number) => Math.min(100, Math.round((n / goal) * 100));
+    const profit = 418_500 + Math.round((sold - 1_284_000) * 0.4);
+    const spent = 96_000 + this.store.expensesAdded();
+    return [
+      { label: 'Ventas de hoy', icon: 'money' as const, progress: pct(sold, Home.DAILY_GOAL), hint: pct(sold, Home.DAILY_GOAL) + ' % de la meta diaria', value: this.money(sold), delta: added ? '+' + added + (added === 1 ? ' venta' : ' ventas') : '+12 %', tone: 'good' as const, accent: 'var(--vx-primary)', accent2: 'var(--vx-cyan)' },
+      { label: 'Ganancia', icon: 'chart' as const, progress: pct(profit, 650_000), hint: pct(profit, 650_000) + ' % de la meta', value: this.money(profit), delta: '+8 %', tone: 'good' as const, accent: 'var(--vx-good)', accent2: 'var(--vx-lime)' },
+      { label: 'Gastos', icon: 'wallet' as const, progress: pct(spent, 300_000), hint: pct(spent, 300_000) + ' % del presupuesto', value: this.money(spent), delta: this.store.expensesAdded() ? 'Nuevo gasto' : '-3 %', tone: 'neutral' as const, accent: 'var(--vx-warn)', accent2: 'var(--vx-bad)' },
+      { label: 'Ventas realizadas', icon: 'receipt' as const, progress: pct(this.store.salesCount(), 45), hint: pct(this.store.salesCount(), 45) + ' % de la meta', value: String(this.store.salesCount()), delta: '+' + (5 + added), tone: 'good' as const, accent: 'var(--vx-violet)', accent2: 'var(--vx-pink)' },
+    ];
+  });
 
   protected readonly week: Day[] = [
     { name: 'Lun', full: 'Lunes', pct: 48, total: 790000, sales: 21, top: 'Camiseta básica' },
@@ -175,10 +188,9 @@ export class Home {
     { name: 'Dom', full: 'Domingo', pct: 58, total: 955000, sales: 24, top: 'Medias x3' },
   ];
 
-  protected readonly low = [
-    { name: 'Camiseta básica · M · Negro', left: 2 },
-    { name: 'Jean slim · 32 · Azul', left: 3 },
-    { name: 'Gorra deportiva · Única', left: 4 },
-    { name: 'Tenis urbanos · 40 · Blanco', left: 1 },
-  ];
+  /** Lo que más urge reponer: agotado y con pocas unidades, lo más escaso primero. */
+  protected readonly low = computed(() =>
+    this.store.products().filter((p) => p.stock <= 4).sort((x, y) => x.stock - y.stock).slice(0, 4)
+      .map((p) => ({ name: p.name + ' · ' + p.variant, left: p.stock })),
+  );
 }

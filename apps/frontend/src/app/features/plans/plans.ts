@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { PlanModal, PlanOption } from './plan-modal';
 import { StatusPill } from '../../shared/status-pill/status-pill';
 
 /** Planes de suscripción. Precios simulados, pendientes de definir. */
 @Component({
   selector: 'app-plans',
-  imports: [StatusPill],
+  imports: [PlanModal, StatusPill],
   template: `
     <header class="intro">
       <h2>Elige tu plan</h2>
@@ -23,16 +24,17 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
           </header>
           <p class="price"><strong>{{ plan.price }}</strong> / mes</p>
           <ul>@for (f of plan.features; track f) { <li>{{ f }}</li> }</ul>
-          <button type="button">{{ plan.current ? 'Plan actual' : 'Elegir ' + plan.name }}</button>
+          <button type="button" [disabled]="plan.current" (click)="choose(plan)">{{ plan.current ? 'Plan actual' : 'Elegir ' + plan.name }}</button>
         </article>
       }
     </div>
+    <app-plan-modal [(open)]="open" [plan]="chosen()" />
   `,
   styles: `
     .intro { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     h2 { margin: 0; font-size: 24px; }
     .pitch { margin-bottom: 20px; text-align: center; }
-    .pitch h3 { margin: 0; font: 800 clamp(22px, 2.4vw, 32px) Sora, system-ui, sans-serif; letter-spacing: -0.02em; }
+    .pitch h3 { margin: 0; font: 800 clamp(22px, 2.4vw, 32px) Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
     .pitch em { background: linear-gradient(120deg, #2f6bff, #8a4dff 60%, #ff3d8b); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; }
     .pitch p { margin: 6px 0 0; color: var(--vx-muted); font-size: 14px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
@@ -41,10 +43,10 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
     .plan header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     h3 { margin: 0; font-size: 18px; }
     .price { margin: 0; color: var(--vx-muted); }
-    .price strong { background: linear-gradient(90deg, var(--a), var(--b)); -webkit-background-clip: text; background-clip: text; color: transparent; font: 800 32px Sora, system-ui, sans-serif; }
+    .price strong { background: linear-gradient(90deg, var(--a), var(--b)); -webkit-background-clip: text; background-clip: text; color: transparent; font: 800 32px Inter, system-ui, sans-serif; }
     ul { display: flex; flex: 1; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
     li::before { content: '✓'; margin-right: 10px; color: var(--a); font-weight: 800; }
-    button { min-height: 46px; border: 0; border-radius: 12px; background: linear-gradient(120deg, #2f6bff, #8a4dff); color: #fff; font: 700 14px Sora, system-ui, sans-serif; cursor: pointer; transition: transform 0.3s ease; }
+    button { min-height: 46px; border: 0; border-radius: 12px; background: linear-gradient(120deg, #2f6bff, #8a4dff); color: #fff; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; transition: transform 0.3s ease; }
     button:active { transform: scale(0.98); }
     button:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
 
@@ -58,6 +60,14 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
   `,
 })
 export class Plans {
+  protected readonly open = signal(false);
+  protected readonly chosen = signal<PlanOption | undefined>(undefined);
+
+  protected choose(plan: PlanOption): void {
+    this.chosen.set(plan);
+    this.open.set(true);
+  }
+
   protected readonly plans = [
     { name: 'Inicial', price: '$ 0', current: false, accent: 'var(--vx-good)', accent2: 'var(--vx-cyan)', features: ['1 usuario', '50 productos', 'Punto de venta'] },
     { name: 'Negocio', price: '$ 49.900', current: true, accent: 'var(--vx-primary)', accent2: 'var(--vx-violet)', features: ['5 usuarios', 'Productos ilimitados', 'Reportes y catálogo'] },
