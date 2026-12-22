@@ -3,13 +3,18 @@ import { ToastService } from '../../core/notifications/toast.service';
 import { CopPipe } from '../pipes/cop.pipe';
 import { Modal } from '../modal/modal';
 import { Select } from '../select/select';
-import { FormLine, FormSpec, FormValues } from './form-types';
+import { FormField, FormLine, FormSpec, FormValues } from './form-types';
+
+/** Texto de la primera opción de una lista de productos que admite productos nuevos. */
+const NEW_PRODUCT = '+ Producto nuevo…';
 
 /** Fecha de hoy en la zona del equipo (toISOString usaría UTC y de noche daría el día siguiente). */
 function localToday(): string {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
+
+let nextFormId = 0;
 
 /**
  * Formulario en un modal, descrito por una lista de campos. Sirve para ver qué datos pedirá cada
@@ -20,17 +25,17 @@ function localToday(): string {
   imports: [Modal, Select, CopPipe],
   template: `
     <app-modal [(open)]="open" [title]="spec().title" [subtitle]="spec().subtitle" [icon]="spec().icon" [accent]="spec().accent" [size]="spec().large ? 'lg' : 'md'" badge="Demo">
-      <form id="vx-form" novalidate (submit)="submit($event)">
-        <div class="grid">
-          @for (f of spec().fields; track f.key) {
-            <div class="field" [class.choice]="f.kind === 'choice'" [class.wide]="f.wide || f.kind === 'textarea' || f.kind === 'lines' || f.kind === 'toggle'" [class.invalid]="errors()[f.key]">
+      <form [id]="formId" novalidate (submit)="submit($event)">
+        <div class="grid" [class.more-open]="showMore()">
+          @for (f of visibleFields(); track f.key) {
+            <div class="field" [class.choice]="f.kind === 'choice'" [class.wide]="f.wide || f.kind === 'textarea' || f.kind === 'lines' || f.kind === 'toggle'" [class.invalid]="errors()[f.key]" [class.is-more]="f.more">
               @switch (f.kind) {
                 @case ('select') {
                   <app-select [label]="f.label + (f.required ? ' *' : '')" [options]="f.options ?? []" [value]="values()[f.key]" (valueChange)="set(f.key, $event)" />
                 }
                 @case ('choice') {
-                  <span class="label" [id]="'l-' + f.key">{{ f.label }}{{ f.required ? ' *' : '' }}</span>
-                  <div class="choices" role="radiogroup" [attr.aria-labelledby]="'l-' + f.key">
+                  <span class="label" [id]="formId + '-l-' + f.key">{{ f.label }}{{ f.required ? ' *' : '' }}</span>
+                  <div class="choices" role="radiogroup" [attr.aria-labelledby]="formId + '-l-' + f.key">
                     @for (o of f.options; track o) {
                       <button type="button" role="radio" [attr.aria-checked]="values()[f.key] === o" [class.on]="values()[f.key] === o" (click)="set(f.key, o)">{{ o }}</button>
                     }
@@ -46,8 +51,8 @@ function localToday(): string {
                   </label>
                 }
                 @case ('textarea') {
-                  <label class="label" [for]="'f-' + f.key">{{ f.label }}{{ f.required ? ' *' : '' }}</label>
-                  <textarea [id]="'f-' + f.key" rows="2" [placeholder]="f.placeholder ?? ''" [value]="values()[f.key]" (input)="set(f.key, $any($event.target).value)"></textarea>
+                  <label class="label" [for]="formId + '-f-' + f.key">{{ f.label }}{{ f.required ? ' *' : '' }}</label>
+                  <textarea [id]="formId + '-f-' + f.key" rows="2" [placeholder]="f.placeholder ?? ''" [value]="values()[f.key]" (input)="set(f.key, $any($event.target).value)"></textarea>
                 }
                 @case ('lines') {
                   <span class="label">{{ f.label }}{{ f.required ? ' *' : '' }}</span>
@@ -55,25 +60,29 @@ function localToday(): string {
                     <div class="line head"><span>Producto</span><span>Cant.</span><span>Costo unit.</span><span></span></div>
                     @for (l of lines(); track $index; let i = $index) {
                       <div class="line">
-                        <app-select label="Producto" [options]="f.options ?? []" [value]="l.product" (valueChange)="setLine(i, 'product', $event)" />
-                        <input type="number" min="1" aria-label="Cantidad" [value]="l.qty" (input)="setLine(i, 'qty', $any($event.target).value)" />
+                        @if (l.isNew) {
+                          <input type="text" class="new-name" aria-label="Nombre del producto nuevo" placeholder="Nombre del producto nuevo" maxlength="80" [value]="l.product" (input)="setLine(i, 'product', $any($event.target).value)" />
+                        } @else {
+                          <app-select label="Producto" [options]="productOptions(f)" [value]="l.product" (valueChange)="chooseProduct(i, $event)" />
+                        }
+                        <input type="number" min="1" step="1" aria-label="Cantidad" [value]="l.qty" (input)="setLine(i, 'qty', $any($event.target).value)" />
                         <div class="money"><span aria-hidden="true">$</span><input type="number" min="0" aria-label="Costo unitario" [value]="l.cost" (input)="setLine(i, 'cost', $any($event.target).value)" /></div>
                         <button type="button" class="remove" aria-label="Quitar línea" [disabled]="lines().length === 1" (click)="removeLine(i)">×</button>
                       </div>
                     }
-                    <button type="button" class="add" [disabled]="lines().length >= 3" (click)="addLine(f.options?.[0] ?? '')">{{ lines().length >= 3 ? 'Máximo 3 productos en la vista previa' : '+ Agregar producto' }}</button>
+                    <button type="button" class="add" [disabled]="lines().length >= 3" (click)="addLine(f.options?.[0] ?? '')">{{ lines().length >= 3 ? 'Máximo 3 productos por compra' : '+ Agregar producto' }}</button>
                     <div class="subtotal"><span>Total de la compra</span><strong>{{ linesTotal() | cop }}</strong></div>
                   </div>
                 }
                 @default {
-                  <label class="label" [for]="'f-' + f.key">{{ f.label }}{{ f.required ? ' *' : '' }}</label>
+                  <label class="label" [for]="formId + '-f-' + f.key">{{ f.label }}{{ f.required ? ' *' : '' }}</label>
                   <div class="control" [class.money]="f.kind === 'money'">
                     @if (f.kind === 'money') { <span aria-hidden="true">$</span> }
-                    <input [id]="'f-' + f.key" [type]="f.kind === 'money' ? 'number' : f.kind" [attr.min]="f.kind === 'money' || f.kind === 'number' ? 0 : null" [attr.list]="f.suggestions ? 'dl-' + f.key : null"
+                    <input [id]="formId + '-f-' + f.key" [type]="f.kind === 'money' ? 'number' : f.kind" [attr.min]="f.kind === 'money' || f.kind === 'number' ? 0 : null" [attr.list]="f.suggestions ? formId + '-dl-' + f.key : null"
                       [placeholder]="f.placeholder ?? ''" [value]="values()[f.key]" [attr.aria-invalid]="errors()[f.key] ? true : null"
                       (input)="set(f.key, $any($event.target).value)" />
                     @if (f.suggestions) {
-                      <datalist [id]="'dl-' + f.key">@for (s of f.suggestions; track s) {<option [value]="s"></option>}</datalist>
+                      <datalist [id]="formId + '-dl-' + f.key">@for (s of f.suggestions; track s) {<option [value]="s"></option>}</datalist>
                     }
                   </div>
                 }
@@ -85,11 +94,14 @@ function localToday(): string {
               }
             </div>
           }
+          @if (hasMore()) {
+            <button type="button" class="more" (click)="showMore.set(!showMore())">{{ showMore() ? '← Volver' : '+ Más datos (opcionales)' }}</button>
+          }
         </div>
       </form>
       <ng-container modal-footer>
         <button type="button" class="ghost" (click)="open.set(false)">Cancelar</button>
-        <button type="submit" form="vx-form" class="primary">{{ spec().submitLabel }}</button>
+        <button type="submit" [attr.form]="formId" class="primary">{{ spec().submitLabel }}</button>
       </ng-container>
     </app-modal>
   `,
@@ -138,6 +150,8 @@ function localToday(): string {
     .remove { height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--vx-muted); font-size: 20px; cursor: pointer; transition: color 0.3s ease; }
     .remove:hover:not(:disabled) { color: var(--vx-bad); }
     .remove:disabled { opacity: 0.3; cursor: default; }
+    .more { grid-column: 1 / -1; justify-self: start; padding: 6px 12px; border: 1px dashed var(--vx-border); border-radius: 10px; background: transparent; color: var(--vx-primary); font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; transition: border-color 0.3s ease; }
+    .more:hover { border-color: var(--vx-primary); }
     .add { align-self: flex-start; padding: 8px 14px; border: 1px dashed var(--vx-border); border-radius: 10px; background: transparent; color: var(--vx-primary); font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; transition: border-color 0.3s ease, background 0.3s ease; }
     .add:disabled { opacity: 0.55; cursor: default; }
     .add:hover:not(:disabled) { border-color: var(--vx-primary); background: var(--vx-hover); }
@@ -169,6 +183,8 @@ function localToday(): string {
       .add { padding: 5px 12px; }
     }
     @media (max-width: 599px) {
+      /* En el celular los datos opcionales reemplazan a los principales, en vez de alargar el formulario. */
+      .grid.more-open .field:not(.is-more) { display: none; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 10px; }
       .hint { display: none; }
       .field.choice { grid-column: 1 / -1; }
@@ -181,6 +197,8 @@ function localToday(): string {
   `,
 })
 export class FormModal {
+  /** Cada formulario lleva su propio id: con dos en una pantalla, el botón de enviar debe disparar el suyo. */
+  protected readonly formId = `vx-form-${nextFormId++}`;
   readonly open = model(false);
   readonly spec = input.required<FormSpec>();
   readonly submitted = output<{ values: FormValues; lines: FormLine[] }>();
@@ -188,6 +206,9 @@ export class FormModal {
   protected readonly values = signal<FormValues>({});
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly lines = signal<FormLine[]>([]);
+  protected readonly showMore = signal(false);
+  protected readonly hasMore = computed(() => this.spec().fields.some((f) => f.more));
+  protected readonly visibleFields = computed(() => this.spec().fields.filter((f) => !f.more || this.showMore()));
   protected readonly linesTotal = computed(() => this.lines().reduce((sum, l) => sum + l.qty * l.cost, 0));
   private readonly toast = inject(ToastService);
 
@@ -202,6 +223,7 @@ export class FormModal {
         }
         this.values.set(initial);
         this.errors.set({});
+        this.showMore.set(false);
         const first = this.spec().fields.find((f) => f.kind === 'lines')?.options?.[0];
         this.lines.set(first ? [{ product: first, qty: 1, cost: 0 }] : []);
       });
@@ -217,6 +239,16 @@ export class FormModal {
     this.lines.update((lines) =>
       lines.map((l, i) => (i === index ? { ...l, [field]: field === 'product' ? value : Math.max(0, Number(value) || 0) } : l)),
     );
+  }
+
+  /** El primer elemento de la lista abre el campo para escribir un producto nuevo. */
+  protected productOptions(field: FormField): readonly string[] {
+    return field.allowNew ? [NEW_PRODUCT, ...(field.options ?? [])] : (field.options ?? []);
+  }
+
+  protected chooseProduct(index: number, value: string): void {
+    if (value === NEW_PRODUCT) this.lines.update((lines) => lines.map((l, i) => (i === index ? { ...l, product: '', isNew: true } : l)));
+    else this.setLine(index, 'product', value);
   }
 
   protected addLine(product: string): void {
@@ -235,6 +267,14 @@ export class FormModal {
       if (f.required && f.kind !== 'lines' && !value) errors[f.key] = 'Este dato es obligatorio';
       else if (value && f.kind === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errors[f.key] = 'Escribe un correo válido';
       else if (value && f.kind === 'money' && Number(value) < 0) errors[f.key] = 'El valor no puede ser negativo';
+      else if (f.positive && value && !(Number(value) > 0)) errors[f.key] = 'Escribe un valor mayor que cero';
+    }
+    const lineField = this.spec().fields.find((f) => f.kind === 'lines');
+    if (lineField && !errors[lineField.key]) {
+      const lines = this.lines();
+      if (lines.some((l) => !l.product.trim())) errors[lineField.key] = 'Escribe el nombre del producto nuevo o elige uno de la lista';
+      else if (lines.some((l) => !Number.isInteger(l.qty) || l.qty < 1)) errors[lineField.key] = 'La cantidad debe ser un número entero de 1 en adelante';
+      else if (lineField.required && lines.every((l) => l.qty * l.cost <= 0)) errors[lineField.key] = 'Pon el costo de lo que compraste';
     }
     this.errors.set(errors);
     if (Object.keys(errors).length) return;

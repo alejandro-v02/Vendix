@@ -134,7 +134,7 @@ export class Customers {
     success: 'Abono registrado',
     fields: [
       { key: 'customer', label: 'Cliente', kind: 'select', required: true, options: this.store.debtors().map((d) => d.name), wide: true },
-      { key: 'amount', label: 'Valor del abono', kind: 'money', required: true, placeholder: '50000', hint: 'Si pasa de lo que debe, se toma solo la deuda.' },
+      { key: 'amount', label: 'Valor del abono', kind: 'money', required: true, positive: true, placeholder: '50000', hint: 'Si pasa de lo que debe, se toma solo la deuda.' },
       { key: 'method', label: 'Medio de pago', kind: 'select', options: ['Efectivo', 'Nequi', 'Transferencia'] },
     ],
   }));

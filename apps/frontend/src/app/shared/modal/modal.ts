@@ -93,7 +93,7 @@ let nextId = 0;
       dialog { width: 100vw; margin: auto 0 0; }
       .sheet { max-height: 92dvh; border-radius: 24px 24px 0 0; border-bottom: 0; transform: translateY(40px); }
       header { gap: 10px; padding: 14px 18px 8px; }
-      .pill { display: none; }
+      .pill, p { display: none; }
       .body { padding-inline: 18px; }
       footer { padding: 12px 18px max(18px, env(safe-area-inset-bottom)); }
       footer > * { flex: 1; }

@@ -94,13 +94,14 @@ export const PURCHASE_FORM: FormSpec = {
   submitLabel: 'Registrar compra',
   success: 'Compra registrada',
   fields: [
-    { key: 'supplier', label: 'Proveedor o lugar de compra', kind: 'text', suggestions: SUPPLIERS, placeholder: 'Ej. Plaza, Don Pedro, Almacén Central', hint: 'Opcional: si no tienes proveedor fijo, déjalo vacío y queda como compra sin proveedor.' },
+    { key: 'supplier', label: 'Proveedor o lugar', kind: 'text', suggestions: SUPPLIERS, placeholder: 'Ej. Plaza, Don Pedro, Almacén Central', hint: 'Opcional: si no tienes proveedor fijo, déjalo vacío y queda como compra sin proveedor.' },
     { key: 'date', label: 'Fecha de la compra', kind: 'date', required: true },
-    { key: 'invoice', label: 'N.º de factura del proveedor', kind: 'text', placeholder: 'FV-0001' },
-    { key: 'method', label: 'Cómo se pagó', kind: 'select', options: ['Efectivo', 'Transferencia', 'Tarjeta', 'A crédito'] },
-    { key: 'items', label: 'Productos comprados', kind: 'lines', required: true, options: PRODUCT_NAMES, wide: true },
-    { key: 'status', label: 'Estado del pago', kind: 'choice', options: ['Pagada', 'Pendiente de pago'], optionHints: { 'Pendiente de pago': 'Quedará en "Por pagar" hasta que registres el abono.' } },
-    { key: 'notes', label: 'Notas', kind: 'text', placeholder: 'Condiciones, fecha de entrega…' },
+    { key: 'state', label: 'Estado de la orden', kind: 'choice', options: ['Recibida', 'En camino', 'Por confirmar'], initial: 'Recibida', optionHints: { Recibida: 'La mercancía ya está contigo: el stock sube ahora.', 'En camino': 'El stock sube cuando marques la orden como recibida.', 'Por confirmar': 'Todavía no está pedida en firme; no mueve el stock.' } },
+    { key: 'invoice', label: 'N.º de factura del proveedor', kind: 'text', placeholder: 'FV-0001', more: true },
+    { key: 'method', label: 'Cómo se pagó', kind: 'select', options: ['Efectivo', 'Transferencia', 'Tarjeta'], more: true },
+    { key: 'items', label: 'Productos comprados', kind: 'lines', required: true, options: PRODUCT_NAMES, allowNew: true, wide: true },
+    { key: 'status', label: 'Estado del pago', kind: 'choice', options: ['Pagada', 'Pendiente de pago'], optionHints: { 'Pendiente de pago': 'Quedará en "Por pagar" y podrás registrar pagos parciales después.' } },
+    { key: 'notes', label: 'Notas', kind: 'text', placeholder: 'Condiciones, fecha de entrega…', more: true },
   ],
 };
 

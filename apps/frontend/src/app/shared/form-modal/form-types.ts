@@ -8,9 +8,15 @@ export interface FormField {
   label: string;
   kind: FieldKind;
   required?: boolean;
+  /** Dato opcional que se esconde tras "Más datos", para que el formulario quepa sin scroll. */
+  more?: boolean;
+  /** En `money` y `number`: debe ser mayor que cero. */
+  positive?: boolean;
   placeholder?: string;
   /** Texto de ayuda bajo el campo: explica para qué se usa el dato. */
   hint?: string;
+  /** En `lines`: deja escribir un producto que todavía no está en el inventario. */
+  allowNew?: boolean;
   /** Opciones de `select`, `choice` y `lines` (productos). */
   options?: readonly string[];
   /** Sugerencias de un campo de texto: se puede escribir algo distinto. */
@@ -24,6 +30,8 @@ export interface FormField {
 }
 
 export interface FormLine {
+  /** Marca un producto escrito a mano, que todavía no existe en el inventario. */
+  isNew?: boolean;
   product: string;
   qty: number;
   cost: number;
