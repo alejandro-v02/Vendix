@@ -36,7 +36,7 @@ import { Icon, IconName } from '../../../shared/icon/icon';
         <ol>
           @for (p of top; track p.place) {
             <li [class]="'place' + p.place">
-              <span class="emoji" aria-hidden="true">{{ p.emoji }}</span>
+              <span class="emoji" aria-hidden="true"><app-icon [name]="p.icon" size="1em" [stroke]="1.7" /></span>
               <small>{{ p.name }}</small>
               <div class="step"><strong>{{ p.place }}</strong><span>{{ p.units }} und.</span></div>
             </li>
@@ -68,8 +68,9 @@ import { Icon, IconName } from '../../../shared/icon/icon';
     .value { stroke: url(#vx-ring); stroke-linecap: round; stroke-dasharray: 72 100; animation: vx-ring 1.3s cubic-bezier(0.22, 0.8, 0.2, 1) 0.3s backwards; }
     .c1 { stop-color: var(--vx-violet); }
     .c2 { stop-color: var(--vx-pink); }
-    .ring div { display: flex; flex-direction: column; align-items: center; }
-    .ring strong { font: 800 30px Sora, system-ui, sans-serif; }
+    .ring div { display: flex; flex-direction: column; align-items: center; max-width: 62%; text-align: center; }
+    .ring small { max-width: 11ch; font-size: 11px; line-height: 1.25; }
+    .ring strong { font: 800 30px Inter, system-ui, sans-serif; }
     small { color: var(--vx-muted); font-size: 12px; }
 
     nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
@@ -83,9 +84,9 @@ import { Icon, IconName } from '../../../shared/icon/icon';
     .place1 { order: 2; }
     .place2 { order: 1; }
     .place3 { order: 3; }
-    .emoji { font-size: 30px; }
+    .emoji { display: grid; place-items: center; color: var(--vx-primary); font-size: 30px; }
     .step { display: flex; flex-direction: column; justify-content: center; align-self: stretch; height: 62px; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, var(--vx-warn), var(--vx-bad)); color: #fff; font-size: 12px; transform-origin: bottom; animation: vx-step 0.8s cubic-bezier(0.3, 1.7, 0.5, 1) 0.4s backwards; }
-    .step strong { font: 800 20px Sora, system-ui, sans-serif; }
+    .step strong { font: 800 20px Inter, system-ui, sans-serif; }
     .place1 .step { height: 92px; }
     .place3 .step { height: 48px; }
 
@@ -106,7 +107,7 @@ import { Icon, IconName } from '../../../shared/icon/icon';
       .quick nav { flex: 1; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; }
       a { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 0; padding: 8px 12px; font-size: 13px; }
       ol { flex: 1; min-height: 0; }
-      ul { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; min-height: 0; overflow: auto; }
+      ul { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; min-height: 0; overflow: hidden; }
       ul li { padding-block: 2px; font-size: 13px; }
     }
     @media (min-width: 900px) and (max-height: 760px) {
@@ -135,9 +136,9 @@ export class Highlights {
   ];
 
   protected readonly top = [
-    { place: 1, emoji: '👕', name: 'Camiseta', units: 86 },
-    { place: 2, emoji: '👖', name: 'Jean slim', units: 54 },
-    { place: 3, emoji: '🧢', name: 'Gorra', units: 38 },
+    { place: 1, icon: 'shirt' as const, name: 'Camiseta', units: 86 },
+    { place: 2, icon: 'pants' as const, name: 'Jean slim', units: 54 },
+    { place: 3, icon: 'cap' as const, name: 'Gorra', units: 38 },
   ];
 
   protected readonly events = [
