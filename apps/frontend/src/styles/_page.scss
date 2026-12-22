@@ -20,7 +20,7 @@
   border-radius: 12px;
   background: linear-gradient(120deg, #2f6bff, #8a4dff);
   color: #fff;
-  font: 700 14px Sora, system-ui, sans-serif;
+  font: 700 14px Inter, system-ui, sans-serif;
   cursor: pointer;
   transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.2, 1);
 
@@ -116,4 +116,11 @@ main .vx-found {
       flex-direction: column;
     }
   }
+}
+
+/* Intensidad (0–100 %) del fondo al pasar el cursor por las filas de las tablas: registrada para poder animarla. */
+@property --row-h {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
 }

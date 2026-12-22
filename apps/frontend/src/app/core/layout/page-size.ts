@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Signal, signal } from '@angular/core';
+import { afterNextRender, DestroyRef, ElementRef, inject, Signal, signal } from '@angular/core';
 
 /** Cuántos elementos mostrar por pantalla: 12 en monitores grandes, 9 en portátiles. */
 export function injectPageSize(large = 12): Signal<number> {
@@ -29,5 +29,60 @@ export function injectCardGrid(): Signal<{ cols: number; rows: number }> {
   const onResize = () => grid.set(measure());
   window.addEventListener('resize', onResize);
   inject(DestroyRef).onDestroy(() => window.removeEventListener('resize', onResize));
+  return grid.asReadonly();
+}
+
+/**
+ * Filas que caben en una tabla sin que haga scroll. Mide el área disponible (`area`, que debe
+ * llenar el espacio libre de la pantalla) y la altura real de una fila; en móvil usa un número fijo.
+ */
+export function injectFittedRows(host: ElementRef<HTMLElement>, area = '.scroll', mobileRows = 6): Signal<number> {
+  const rows = signal(9);
+  const destroyRef = inject(DestroyRef);
+  afterNextRender(() => {
+    const element = host.nativeElement.querySelector<HTMLElement>(area);
+    if (!element) return;
+    const measure = () => {
+      if (window.innerWidth < 900) return rows.set(mobileRows);
+      const head = element.querySelector('thead')?.getBoundingClientRect().height ?? 0;
+      const row = element.querySelector('tbody tr')?.getBoundingClientRect().height || 44;
+      rows.set(clamp(Math.floor((element.clientHeight - head) / row), 3, 20));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    destroyRef.onDestroy(() => observer.disconnect());
+    measure();
+  });
+  return rows.asReadonly();
+}
+
+/**
+ * Columnas y filas de tarjetas que caben en `area` sin scroll, con tarjetas de al menos
+ * `minWidth` × `minHeight`. Así el tamaño de cada tarjeta lo decide la pantalla: ni gigantes
+ * en un monitor grande ni diminutas en un portátil. En móvil usa un número fijo.
+ */
+export function injectFittedGrid(
+  host: ElementRef<HTMLElement>,
+  area: string,
+  size: { minWidth: number; minHeight: number; gap: number; mobile: { cols: number; rows: number } },
+): Signal<{ cols: number; rows: number }> {
+  const grid = signal(size.mobile, { equal: (a, b) => a.cols === b.cols && a.rows === b.rows });
+  const destroyRef = inject(DestroyRef);
+  afterNextRender(() => {
+    const element = host.nativeElement.querySelector<HTMLElement>(area);
+    if (!element) return;
+    const measure = () => {
+      if (window.innerWidth < 900) return grid.set(size.mobile);
+      const fit = (space: number, min: number) => Math.floor((space + size.gap) / (min + size.gap));
+      grid.set({
+        cols: clamp(fit(element.clientWidth, size.minWidth), 2, 6),
+        rows: clamp(fit(element.clientHeight, size.minHeight), 2, 8),
+      });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    destroyRef.onDestroy(() => observer.disconnect());
+    measure();
+  });
   return grid.asReadonly();
 }
