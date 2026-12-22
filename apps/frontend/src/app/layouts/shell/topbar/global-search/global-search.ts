@@ -1,7 +1,8 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { SearchFocus } from '../../../../core/search/search-focus';
-import { MODULES, search, SearchResult } from '../../../../core/search/search-index';
+import { DemoStore } from '../../../../core/data/demo-store';
+import { MODULES, prepare, search, SearchResult } from '../../../../core/search/search-index';
 import { Icon } from '../../../../shared/icon/icon';
 
 /** Buscador general: encuentra cualquier cosa de los módulos y lleva hasta ella. */
@@ -21,7 +22,13 @@ export class GlobalSearch {
   protected readonly query = signal('');
   protected readonly open = signal(false);
   protected readonly cursor = signal(0);
-  protected readonly results = computed(() => (this.query().trim() ? search(this.query()) : MODULES.slice(0, 6)));
+  private readonly store = inject(DemoStore);
+  /** Se rehace solo cuando cambian los datos: lo que vendes, compras o registras también se encuentra. */
+  private readonly index = computed(() => prepare({
+    inventory: this.store.products(), customers: this.store.customers(), purchases: this.store.purchases(),
+    expenses: this.store.expenses(), team: this.store.team(), catalog: this.store.catalog(),
+  }));
+  protected readonly results = computed(() => (this.query().trim() ? search(this.query(), 8, this.index()) : MODULES.slice(0, 6)));
 
   protected type(value: string): void {
     this.query.set(value);
