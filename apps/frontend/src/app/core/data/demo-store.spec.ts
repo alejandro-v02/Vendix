@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { COUNTER_CUSTOMER, DemoStore } from './demo-store';
+import { COUNTER_CUSTOMER, DemoStore, NO_SUPPLIER } from './demo-store';
 
 describe('DemoStore', () => {
   let store: DemoStore;
@@ -10,6 +10,14 @@ describe('DemoStore', () => {
     TestBed.resetTestingModule();
     store = TestBed.inject(DemoStore);
     store.reset();
+  });
+
+  it('una compra sin proveedor se registra con un nombre claro y sube el stock', () => {
+    const stock = store.stockOf('Camiseta básica') ?? 0;
+    store.addPurchase({ supplier: '   ', status: 'Pagada' }, [{ product: 'Camiseta básica', qty: 5, cost: 20000 }]);
+    const received = store.purchases().find((c) => c.title === 'Recibidas')!;
+    expect(received.orders[0].supplier).toBe(NO_SUPPLIER);
+    expect(store.stockOf('Camiseta básica')).toBe(stock + 5);
   });
 
   it('una venta descuenta el stock y suma a las ventas del día', () => {

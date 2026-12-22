@@ -30,6 +30,8 @@ export interface Sale {
 const STORAGE_KEY = 'vendix.demo.v1';
 
 export const COUNTER_CUSTOMER = 'Cliente de mostrador';
+/** Nombre con el que se guarda una compra hecha sin proveedor fijo. */
+export const NO_SUPPLIER = 'Compra sin proveedor';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const GRADIENTS: readonly [string, string][] = [
@@ -115,7 +117,7 @@ export class DemoStore {
     const total = lines.reduce((sum, l) => sum + l.qty * l.cost, 0);
     const items = lines.map((l) => `${l.qty} ${l.product.toLowerCase()}`).join(', ');
     const order = {
-      id: `OC-${this.orderNumber++}`, supplier: values['supplier'], total: money(total), date: shortDate(new Date()),
+      id: `OC-${this.orderNumber++}`, supplier: values['supplier']?.trim() || NO_SUPPLIER, total: money(total), date: shortDate(new Date()),
       items: values['status'] === 'Pendiente de pago' ? `${items} · por pagar` : items,
     };
     this.purchases.update((cols) => cols.map((c) => (c.title === 'Recibidas' ? { ...c, orders: [order, ...c.orders] } : c)));

@@ -11,7 +11,7 @@ import { DemoStore } from '../../core/data/demo-store';
   imports: [FormModal, StatusPill],
   template: `
     <header class="vx-intro">
-      <h2>Compras a proveedores</h2>
+      <h2>Compras</h2>
       <app-status-pill>Datos de ejemplo</app-status-pill>
       <button type="button" class="vx-action" (click)="form.set(true)">Nueva compra</button>
     </header>
@@ -23,6 +23,7 @@ import { DemoStore } from '../../core/data/demo-store';
             <h3>{{ col.title }}</h3>
             <span class="count">{{ col.orders.length }}</span>
           </header>
+          @if (!col.orders.length) { <p class="empty">Nada por aquí todavía.</p> }
           @for (o of col.orders; track o.id) {
             <article class="vx-glass order" [class.vx-found]="found() === o.supplier + ' ' + o.id">
               <div class="row"><strong>{{ o.supplier }}</strong><small>{{ o.id }}</small></div>
@@ -45,6 +46,7 @@ import { DemoStore } from '../../core/data/demo-store';
     .order:hover { transform: translateY(-3px) rotate(-0.6deg); border-color: var(--a); }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     p { margin: 0; color: var(--vx-muted); font-size: 13px; }
+    .empty { padding: 18px 8px; text-align: center; }
     small { color: var(--vx-muted); font-size: 12px; }
     .total { font: 700 17px Inter, system-ui, sans-serif; }
 
