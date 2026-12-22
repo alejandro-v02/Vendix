@@ -25,3 +25,6 @@
 | 21 | Contraseñas con `scrypt` de Node (N=2^15, r=8, p=3) | Recomendado por OWASP y sin dependencias nativas; los parámetros se guardan con el hash |
 | 22 | Sesión con JWT firmado, válido 1 día | API sin estado; la renovación y el cierre de sesión llegan más adelante en la fase 2 |
 | 23 | El token solo lleva el id del usuario | Los roles dependen del negocio y se consultan en cada petición |
+| 24 | Crear un negocio guarda el negocio y la membresía OWNER en una sola transacción | No puede existir un negocio sin dueño |
+| 25 | El `slug` se genera desde el nombre y, si está tomado, se agrega un número; uno elegido y ocupado da 409 | Quien no elige dirección no se frena, y quien la elige sabe exactamente qué obtuvo |
+| 26 | El índice único decide cuando dos personas piden la misma dirección a la vez | Revisar antes de guardar no basta con peticiones simultáneas; el choque se resuelve con la siguiente dirección |

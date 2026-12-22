@@ -38,6 +38,30 @@ Un correo inexistente y una contraseña incorrecta responden el mismo 401.
 
 Devuelve la cuenta de la sesión. Requiere `Authorization: Bearer <accessToken>`; sin un token válido responde 401.
 
+## POST /api/businesses
+
+Crea un negocio y deja a quien lo crea como `OWNER`. Requiere sesión. El negocio y su membresía se guardan en una sola transacción.
+
+```json
+{ "name": "Tienda La Esquina", "slug": "la-esquina", "currency": "COP", "timezone": "America/Bogota" }
+```
+
+Solo `name` es obligatorio (2 a 150 caracteres). El resto es opcional:
+
+- `slug`: dirección de la tienda (3 a 80 caracteres: minúsculas, números y guiones). Si se omite se genera desde el nombre y, si ya existe, se agrega un número (`tienda`, `tienda-2`…). Si se envía y está ocupada responde 409.
+- `currency`: 3 letras, por defecto `COP`.
+- `timezone`: zona horaria válida, por defecto `America/Bogota`.
+
+Responde 201:
+
+```json
+{ "id": "uuid", "name": "Tienda La Esquina", "slug": "la-esquina", "currency": "COP", "timezone": "America/Bogota", "role": "OWNER" }
+```
+
+## GET /api/businesses
+
+Los negocios activos a los que pertenece la sesión, del más reciente al más antiguo, con el rol de la persona en cada uno. Nadie ve los negocios de otra persona.
+
 ## CORS
 
 Solo se aceptan los orígenes de la variable `FRONTEND_URL` (varios, separados por comas). Por defecto `http://localhost:4200`.

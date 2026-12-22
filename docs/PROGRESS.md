@@ -82,9 +82,16 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Tabla de roles y permisos en `docs/ROLES.md`.
 - Probado: 60 pruebas del frontend, build y recorrido de todas las pantallas en cinco tamaños y dos temas, sin scroll ni errores de consola.
 
+## Semana 2, día 2
+
+- Crear negocios (`POST /api/businesses`): quien lo crea queda como OWNER, en una sola transacción con el negocio.
+- La dirección de la tienda (`slug`) se genera desde el nombre si no se envía; moneda y zona horaria son opcionales y se validan.
+- Listar los negocios de la sesión (`GET /api/businesses`) con el rol de la persona; cada una ve solo los suyos.
+- Probado: 30 pruebas unitarias y 14 e2e del backend; lint y build limpios. No hay migración: las tablas ya existían.
+
 ## Pendiente para la Fase 2
 
-- Negocios, aislamiento por `business_id`, roles y permisos.
+- Aislamiento por `business_id`, roles y permisos.
 - Límite de intentos en registro e inicio de sesión, renovación y cierre de sesión.
 - Verificación de correo y recuperación de contraseña.
 - Pantallas de acceso del frontend conectadas a la API.
