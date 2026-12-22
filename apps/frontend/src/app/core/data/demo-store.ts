@@ -2,11 +2,10 @@ import { Injectable, computed, effect, signal } from '@angular/core';
 import { FormValues } from '../../shared/form-modal/form-types';
 import { IconName } from '../../shared/icon/icon';
 import {
-  CATALOG, CUSTOMERS, Customer, EXPENSES, INVENTORY, POS_PRODUCTS, PURCHASES, Product, TEAM,
+  CATALOG, CUSTOMERS, Customer, EXPENSES, INVENTORY, POS_PRODUCTS, PURCHASES, Product, Purchase, PurchaseLine, TEAM,
 } from './demo-data';
 
 export type Expense = (typeof EXPENSES)[number];
-export type PurchaseColumn = (typeof PURCHASES)[number];
 export type CatalogItem = Omit<(typeof CATALOG)[number], 'icon'> & { icon: IconName };
 export type TeamMember = (typeof TEAM)[number] & { invited?: boolean };
 
@@ -27,7 +26,7 @@ export interface Sale {
   voided?: boolean;
 }
 
-const STORAGE_KEY = 'vendix.demo.v1';
+const STORAGE_KEY = 'vendix.demo.v2';
 
 export const COUNTER_CUSTOMER = 'Cliente de mostrador';
 /** Nombre con el que se guarda una compra hecha sin proveedor fijo. */
@@ -56,7 +55,7 @@ export class DemoStore {
   readonly products = signal<Product[]>(INVENTORY.map((p) => ({ ...p })));
   readonly customers = signal<Customer[]>(CUSTOMERS.map((c) => ({ ...c })));
   readonly expenses = signal<Expense[]>([...EXPENSES]);
-  readonly purchases = signal<PurchaseColumn[]>(PURCHASES.map((c) => ({ ...c, orders: [...c.orders] })));
+  readonly purchases = signal<Purchase[]>(PURCHASES.map((p) => ({ ...p, lines: p.lines.map((l) => ({ ...l })) })));
   readonly team = signal<TeamMember[]>([...TEAM]);
   readonly catalog = signal<CatalogItem[]>([...CATALOG]);
   readonly sales = signal<Sale[]>([]);
@@ -82,11 +81,14 @@ export class DemoStore {
   /** Lo gastado hoy en la simulación, además de lo que ya traían los datos de ejemplo. */
   readonly expensesAdded = computed(() => this.expenses().slice(0, this.expenses().length - EXPENSES.length).reduce((sum, e) => sum + digits(e.value), 0));
   readonly inventoryValue = computed(() => this.products().reduce((sum, p) => sum + p.price * p.stock, 0));
+  /** Órdenes con saldo pendiente con el proveedor (las anuladas no cuentan). */
+  readonly payables = computed(() => this.purchases().filter((p) => p.state !== 'Anulada' && p.total > p.paid));
+  readonly totalPayable = computed(() => this.payables().reduce((sum, p) => sum + p.total - p.paid, 0));
   readonly customerNames = computed(() => [COUNTER_CUSTOMER, ...this.customers().map((c) => c.name)]);
 
   /** Existencias de un producto de venta (suma de sus variantes); undefined si el inventario no lo lleva. */
-  stockOf(name: string): number | undefined {
-    const matches = this.matching(name);
+  stockOf(name: string, exact = false): number | undefined {
+    const matches = this.matching(name, exact);
     return matches.length ? matches.reduce((sum, p) => sum + p.stock, 0) : undefined;
   }
 
@@ -112,16 +114,61 @@ export class DemoStore {
     this.expenses.update((list) => [expense, ...list]);
   }
 
-  /** Una compra recibida: entra al tablero y las existencias suben. */
-  addPurchase(values: FormValues, lines: readonly { product: string; qty: number; cost: number }[]): void {
-    const total = lines.reduce((sum, l) => sum + l.qty * l.cost, 0);
-    const items = lines.map((l) => `${l.qty} ${l.product.toLowerCase()}`).join(', ');
-    const order = {
-      id: `OC-${this.orderNumber++}`, supplier: values['supplier']?.trim() || NO_SUPPLIER, total: money(total), date: shortDate(new Date()),
-      items: values['status'] === 'Pendiente de pago' ? `${items} · por pagar` : items,
+  /**
+   * Registra una compra. Solo si ya llegó (`Recibida`) sube el stock; si va en camino o por
+   * confirmar queda en el tablero hasta que se reciba. Sin proveedor se guarda con un nombre genérico.
+   */
+  addPurchase(values: FormValues, lines: readonly PurchaseLine[]): { id: string; warnings: string[] } {
+    const clean = lines.filter((l) => l.product.trim() && l.qty > 0).map((l) => ({ product: l.product.trim(), qty: l.qty, cost: l.cost }));
+    const total = clean.reduce((sum, l) => sum + l.qty * l.cost, 0);
+    const date = values['date'] ? new Date(`${values['date']}T12:00:00`) : new Date();
+    const state = (['Por confirmar', 'En camino', 'Recibida'] as const).find((s) => s === values['state']) ?? 'Recibida';
+    const purchase: Purchase = {
+      id: `OC-${this.orderNumber++}`, supplier: values['supplier']?.trim() || NO_SUPPLIER, lines: clean, total,
+      paid: values['status'] === 'Pendiente de pago' ? 0 : total, state, date: shortDate(date),
+      invoice: values['invoice']?.trim() || undefined, note: values['notes']?.trim() || undefined,
     };
-    this.purchases.update((cols) => cols.map((c) => (c.title === 'Recibidas' ? { ...c, orders: [order, ...c.orders] } : c)));
-    for (const line of lines) this.addStock(line.product, line.qty);
+    this.purchases.update((list) => [purchase, ...list]);
+    return { id: purchase.id, warnings: state === 'Recibida' ? this.stockIn(clean) : [] };
+  }
+
+  /** Avanza una orden: por confirmar → en camino → recibida. Al recibirla sube el stock. */
+  advancePurchase(id: string): string[] {
+    const purchase = this.purchases().find((p) => p.id === id);
+    if (!purchase || purchase.state === 'Recibida' || purchase.state === 'Anulada') return [];
+    const next = purchase.state === 'Por confirmar' ? 'En camino' : 'Recibida';
+    this.purchases.update((list) => list.map((p) => (p.id === id ? { ...p, state: next } : p)));
+    return next === 'Recibida' ? this.stockIn(purchase.lines) : [];
+  }
+
+  /** Un pago o abono al proveedor. Devuelve lo que todavía se le debe. */
+  payPurchase(id: string, amount: number): number {
+    let left = 0;
+    this.purchases.update((list) =>
+      list.map((p) => {
+        if (p.id !== id) return p;
+        const paid = Math.min(p.total, p.paid + Math.max(0, amount));
+        left = p.total - paid;
+        return { ...p, paid };
+      }),
+    );
+    return left;
+  }
+
+  /**
+   * Anula una orden. Si ya se había recibido, el stock se devuelve; pero si parte de esa mercancía
+   * ya se vendió no se puede anular (el inventario quedaría en negativo) y se explica por qué.
+   */
+  voidPurchase(id: string): { ok: boolean; reason?: string } {
+    const purchase = this.purchases().find((p) => p.id === id);
+    if (!purchase || purchase.state === 'Anulada') return { ok: false, reason: 'Esa compra ya no existe o ya estaba anulada.' };
+    if (purchase.state === 'Recibida') {
+      const short = purchase.lines.find((l) => (this.stockOf(l.product, true) ?? 0) < l.qty);
+      if (short) return { ok: false, reason: `No se puede anular: de ${short.product} ya vendiste parte de lo que llegó.` };
+      for (const l of purchase.lines) this.removeStock(l.product, l.qty, true);
+    }
+    this.purchases.update((list) => list.map((p) => (p.id === id ? { ...p, state: 'Anulada' } : p)));
+    return { ok: true };
   }
 
   invite(values: FormValues): void {
@@ -191,7 +238,7 @@ export class DemoStore {
     this.products.set(INVENTORY.map((p) => ({ ...p })));
     this.customers.set(CUSTOMERS.map((c) => ({ ...c })));
     this.expenses.set([...EXPENSES]);
-    this.purchases.set(PURCHASES.map((c) => ({ ...c, orders: [...c.orders] })));
+    this.purchases.set(PURCHASES.map((p) => ({ ...p, lines: p.lines.map((l) => ({ ...l })) })));
     this.team.set([...TEAM]);
     this.catalog.set([...CATALOG]);
     this.sales.set([]);
@@ -239,17 +286,18 @@ export class DemoStore {
   }
 
   /** Variantes del inventario que corresponden a un producto de venta, por nombre. */
-  private matching(name: string): Product[] {
-    const key = name.toLowerCase();
+  /** `exact`: solo el mismo nombre. Si no, también vale el que empieza igual (la caja usa nombres cortos). */
+  private matching(name: string, exact = false): Product[] {
+    const key = name.trim().toLowerCase();
     return this.products().filter((p) => {
       const own = p.name.toLowerCase();
-      return own === key || own.startsWith(key) || key.startsWith(own);
+      return own === key || (!exact && (own.startsWith(key) || key.startsWith(own)));
     });
   }
 
-  private removeStock(name: string, qty: number): void {
+  private removeStock(name: string, qty: number, exact = false): void {
     let left = qty;
-    const targets = new Set(this.matching(name));
+    const targets = new Set(this.matching(name, exact));
     this.products.update((list) =>
       list.map((p) => {
         if (!targets.has(p) || left <= 0 || p.stock === 0) return p;
@@ -260,9 +308,30 @@ export class DemoStore {
     );
   }
 
-  private addStock(name: string, qty: number): void {
-    const first = this.matching(name)[0];
+  private addStock(name: string, qty: number, exact = false): void {
+    const first = this.matching(name, exact)[0];
     if (!first) return;
     this.products.update((list) => list.map((p) => (p === first ? { ...p, stock: p.stock + qty } : p)));
+  }
+
+  /**
+   * Entrada de mercancía: sube el stock y guarda el último costo. Un producto que no existía se
+   * crea (con precio sugerido de costo + 30 %) para que no se pierda. Devuelve avisos si algo
+   * queda mal parado, como vender por debajo del costo.
+   */
+  private stockIn(lines: readonly PurchaseLine[]): string[] {
+    const warnings: string[] = [];
+    for (const line of lines) {
+      const existing = this.matching(line.product, true)[0];
+      if (existing) {
+        this.products.update((list) => list.map((p) => (p === existing ? { ...p, stock: p.stock + line.qty, cost: line.cost || p.cost } : p)));
+        if (line.cost > existing.price) warnings.push(`${existing.name}: lo compraste a ${money(line.cost)} y lo vendes a ${money(existing.price)}.`);
+      } else {
+        const price = Math.round((line.cost * 1.3) / 100) * 100;
+        this.products.update((list) => [{ name: line.product, variant: 'Única', stock: line.qty, price, cost: line.cost || undefined }, ...list]);
+        warnings.push(`${line.product} es nuevo: le puse precio ${money(price)} (costo + 30 %). Ajústalo en Inventario.`);
+      }
+    }
+    return warnings;
   }
 }

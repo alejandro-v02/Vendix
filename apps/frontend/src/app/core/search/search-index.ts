@@ -1,4 +1,4 @@
-import { CATALOG, CUSTOMERS, EXPENSES, INVENTORY, POS_PRODUCTS, PURCHASES, TEAM } from '../data/demo-data';
+import { CATALOG, CUSTOMERS, EXPENSES, INVENTORY, POS_PRODUCTS, PURCHASES, Purchase, TEAM } from '../data/demo-data';
 import { NAV_ITEMS } from '../navigation/nav-items';
 import { IconName } from '../../shared/icon/icon';
 
@@ -32,7 +32,7 @@ export const MODULES: SearchResult[] = NAV_ITEMS.map((item) => ({
 export interface SearchData {
   inventory: readonly (typeof INVENTORY)[number][];
   customers: readonly (typeof CUSTOMERS)[number][];
-  purchases: typeof PURCHASES;
+  purchases: readonly Purchase[];
   expenses: readonly (typeof EXPENSES)[number][];
   team: readonly (typeof TEAM)[number][];
   catalog: readonly { name: string; category: string; price: string; visible: boolean }[];
@@ -47,8 +47,8 @@ function buildIndex(data: SearchData): SearchResult[] {
   ...POS_PRODUCTS.map((p) => entry('/ventas', p.name, `Precio de venta $ ${p.price.toLocaleString('es-CO')}`)),
   ...data.catalog.map((p) => entry('/catalogo', p.name, `${p.category} · ${p.price} · ${p.visible ? 'Visible en la tienda' : 'Agotado'}`)),
   ...data.customers.map((c) => entry('/clientes', c.name, `${c.phone} · ${c.visits} compras · ${c.total} · ${c.tag}`)),
-  ...data.purchases.flatMap((col) =>
-    col.orders.map((o) => entry('/compras', `${o.supplier} · ${o.id}`, `${o.items} · ${o.total} · ${col.title} · ${o.date}`, `${o.supplier} ${o.id}`)),
+  ...data.purchases.map((o) =>
+    entry('/compras', `${o.supplier} · ${o.id}`, `${o.lines.map((l) => `${l.qty} ${l.product.toLowerCase()}`).join(', ')} · $ ${o.total.toLocaleString('es-CO')} · ${o.state} · ${o.date}`, `${o.supplier} ${o.id}`),
   ),
   ...data.expenses.map((m) => entry('/gastos', m.title, `${m.category} · ${m.value} · ${m.state} · ${m.date}`)),
   ...data.team.map((m) => entry('/usuarios', m.name, `${m.role} · ${m.online ? 'En línea' : 'Ausente'}`)),

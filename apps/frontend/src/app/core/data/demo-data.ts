@@ -7,6 +7,8 @@ export interface Product {
   variant: string;
   stock: number;
   price: number;
+  /** Último costo de compra; los productos de ejemplo no lo traen. */
+  cost?: number;
 }
 
 export const INVENTORY: Product[] = [
@@ -128,25 +130,34 @@ export const CATALOG = [
   { icon: 'sunglasses' as const, name: 'Gafas de sol', price: '$ 75.000', category: 'Accesorios', visible: true, a: 'var(--vx-cyan)', b: 'var(--vx-primary)' },
 ];
 
-export const PURCHASES = [
-  {
-    title: 'Por confirmar', a: 'var(--vx-warn)', b: 'var(--vx-bad)',
-    orders: [{ id: 'OC-1043', supplier: 'Medias Norte', items: '60 pares surtidos', total: '$ 540.000', date: '21 dic' }],
-  },
-  {
-    title: 'En camino', a: 'var(--vx-primary)', b: 'var(--vx-cyan)',
-    orders: [
-      { id: 'OC-1041', supplier: 'Calzado Andino', items: '24 pares de tenis', total: '$ 2.400.000', date: '18 dic' },
-      { id: 'OC-1038', supplier: 'Gorras del Sur', items: '40 gorras', total: '$ 720.000', date: '11 dic' },
-    ],
-  },
-  {
-    title: 'Recibidas', a: 'var(--vx-good)', b: 'var(--vx-lime)',
-    orders: [
-      { id: 'OC-1042', supplier: 'Textiles del Valle', items: '80 camisetas', total: '$ 1.850.000', date: '20 dic' },
-      { id: 'OC-1040', supplier: 'Accesorios Luna', items: '35 accesorios', total: '$ 620.000', date: '15 dic' },
-    ],
-  },
+export type PurchaseState = 'Por confirmar' | 'En camino' | 'Recibida' | 'Anulada';
+
+export interface PurchaseLine {
+  product: string;
+  qty: number;
+  cost: number;
+}
+
+/** Una orden de compra. Solo las recibidas suben el stock; `paid` es lo que ya se le pagó al proveedor. */
+export interface Purchase {
+  id: string;
+  /** Proveedor o lugar de compra; una compra sin proveedor fijo lleva un nombre genérico. */
+  supplier: string;
+  lines: PurchaseLine[];
+  total: number;
+  paid: number;
+  state: PurchaseState;
+  date: string;
+  invoice?: string;
+  note?: string;
+}
+
+export const PURCHASES: Purchase[] = [
+  { id: 'OC-1043', supplier: 'Medias Norte', lines: [{ product: 'Medias deportivas', qty: 60, cost: 9000 }], total: 540000, paid: 0, state: 'Por confirmar', date: '21 dic' },
+  { id: 'OC-1041', supplier: 'Calzado Andino', lines: [{ product: 'Tenis urbanos', qty: 24, cost: 100000 }], total: 2400000, paid: 1200000, state: 'En camino', date: '18 dic' },
+  { id: 'OC-1038', supplier: 'Gorras del Sur', lines: [{ product: 'Gorra deportiva', qty: 40, cost: 18000 }], total: 720000, paid: 720000, state: 'En camino', date: '11 dic' },
+  { id: 'OC-1042', supplier: 'Textiles del Valle', lines: [{ product: 'Camiseta básica', qty: 80, cost: 23125 }], total: 1850000, paid: 1000000, state: 'Recibida', date: '20 dic' },
+  { id: 'OC-1040', supplier: 'Accesorios Luna', lines: [{ product: 'Cinturón de cuero', qty: 35, cost: 17714 }], total: 620000, paid: 620000, state: 'Recibida', date: '15 dic' },
 ];
 
 export const EXPENSES: { title: string; date: string; category: string; value: string; state: string; tone: Tone; color: string }[] = [
