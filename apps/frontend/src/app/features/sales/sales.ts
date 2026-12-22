@@ -160,7 +160,7 @@ const groupOf = (icon: string): 'Ropa' | 'Calzado' | 'Accesorios' => (CALZADO.in
     .shelf { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
     @media (min-width: 900px) {
       /* El área del catálogo se estira y se mide: cada tarjeta ocupa un reparto parejo del espacio. */
-      .catalog { flex: 1; grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); grid-auto-rows: auto; overflow: hidden; }
+      .catalog { flex: 1; grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); grid-auto-rows: auto; overflow: clip; overflow-clip-margin: 12px; }
     }
     @media (max-width: 599px) { .chips { width: 100%; overflow: hidden; } .chips button { flex: 1 1 auto; min-width: 0; padding: 0 6px; font-size: 12px; } }
   `,
