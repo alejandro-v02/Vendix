@@ -6,7 +6,7 @@ import { injectFound } from '../../core/search/search-focus';
 import { injectFittedGrid } from '../../core/layout/page-size';
 import { CheckoutModal } from './checkout-modal';
 import { HistoryModal } from './history-modal';
-import { Icon } from '../../shared/icon/icon';
+import { Icon, IconName } from '../../shared/icon/icon';
 import { Pager } from '../../shared/pager/pager';
 import { Card } from '../../shared/card/card';
 import { CopPipe } from '../../shared/pipes/cop.pipe';
@@ -16,6 +16,13 @@ const GROUPS = ['Todo', 'Ropa', 'Calzado', 'Accesorios'] as const;
 const CALZADO = ['sneaker', 'shoe', 'boot', 'heel', 'sandal'];
 const ROPA = ['shirt', 'blouse', 'shirt-collar', 'pants', 'shorts', 'jacket', 'hoodie', 'dress', 'swimsuit', 'socks'];
 const groupOf = (icon: string): 'Ropa' | 'Calzado' | 'Accesorios' => (CALZADO.includes(icon) ? 'Calzado' : ROPA.includes(icon) ? 'Ropa' : 'Accesorios');
+
+interface PosProduct {
+  icon: IconName;
+  name: string;
+  price: number;
+  accent: string;
+}
 
 /** Punto de venta con datos de ejemplo mientras llega el módulo real de ventas. */
 @Component({
@@ -169,7 +176,24 @@ export class Sales {
   protected readonly checkout = signal(false);
   protected readonly history = signal(false);
 
-  protected readonly products = POS_PRODUCTS;
+  private readonly store = inject(DemoStore);
+  private readonly toast = inject(ToastService);
+
+  /**
+   * Lo que se vende: los productos con icono propio y, además, cualquier producto del inventario que
+   * todavía no tenga el suyo (por ejemplo uno creado desde una compra), para que se pueda cobrar.
+   */
+  protected readonly products = computed<PosProduct[]>(() => {
+    const known: PosProduct[] = POS_PRODUCTS;
+    const names = known.map((p) => p.name.toLowerCase());
+    const extra = new Map<string, PosProduct>();
+    for (const p of this.store.products()) {
+      const key = p.name.toLowerCase();
+      if (extra.has(key) || names.some((n) => n === key || n.startsWith(key) || key.startsWith(n))) continue;
+      extra.set(key, { icon: 'box', name: p.name, price: p.price, accent: 'var(--vx-primary)' });
+    }
+    return [...known, ...extra.values()];
+  });
   protected readonly groups = GROUPS;
   protected readonly group = signal<(typeof GROUPS)[number]>('Todo');
   protected readonly query = signal('');
@@ -180,7 +204,7 @@ export class Sales {
   protected readonly shown = computed(() => {
     const q = this.query().trim().toLowerCase();
     const g = this.group();
-    return this.products.filter((p) => (g === 'Todo' || groupOf(p.icon) === g) && p.name.toLowerCase().includes(q));
+    return this.products().filter((p) => (g === 'Todo' || groupOf(p.icon) === g) && p.name.toLowerCase().includes(q));
   });
   protected readonly pages = computed(() => Math.max(1, Math.ceil(this.shown().length / this.pageSize())));
   protected readonly current = computed(() => Math.min(this.page(), this.pages() - 1));
@@ -188,9 +212,6 @@ export class Sales {
     this.shown().slice(this.current() * this.pageSize(), (this.current() + 1) * this.pageSize()),
   );
   protected readonly found = injectFound('/ventas', () => this.shown(), (p) => p.name, this.pageSize, this.page, () => { this.query.set(''); this.group.set('Todo'); });
-
-  private readonly store = inject(DemoStore);
-  private readonly toast = inject(ToastService);
 
   protected readonly methods = ['Efectivo', 'Tarjeta', 'Nequi'] as const;
   protected readonly method = signal<string>('Efectivo');
