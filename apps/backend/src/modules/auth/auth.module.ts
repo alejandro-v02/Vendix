@@ -24,5 +24,7 @@ import { AuthService } from './auth.service';
   ],
   controllers: [AuthController],
   providers: [AuthService],
+  // Los demás módulos validan el token con el mismo JwtService.
+  exports: [JwtModule],
 })
 export class AuthModule {}

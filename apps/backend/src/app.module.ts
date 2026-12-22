@@ -6,6 +6,7 @@ import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { buildDataSourceOptions } from './config/database.config';
 import { validateEnv } from './config/env.validation';
 import { AuthModule } from './modules/auth/auth.module';
+import { BusinessesModule } from './modules/businesses/businesses.module';
 import { HealthController } from './modules/health/health.controller';
 
 @Module({
@@ -22,6 +23,7 @@ import { HealthController } from './modules/health/health.controller';
       }),
     }),
     AuthModule,
+    BusinessesModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
