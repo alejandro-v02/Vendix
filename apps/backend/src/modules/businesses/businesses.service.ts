@@ -2,12 +2,14 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { isUniqueViolation } from '../../common/database-errors';
 import { User } from '../users/user.entity';
+import { BusinessContext } from './business-context';
 import { BusinessMembership, BusinessRole } from './business-membership.entity';
 import { Business } from './business.entity';
 import { CreateBusinessDto } from './dto/create-business.dto';
@@ -73,6 +75,16 @@ export class BusinessesService {
       }
     }
     throw new ConflictException(SLUG_TAKEN);
+  }
+
+  /** El negocio activo de la petición, ya validado por `BusinessContextGuard`. */
+  async current({
+    businessId,
+    role,
+  }: BusinessContext): Promise<BusinessSummary> {
+    const business = await this.businesses.findOneBy({ id: businessId });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+    return toSummary(business, role);
   }
 
   /** Los negocios a los que pertenece el usuario, del más reciente al más antiguo. */
