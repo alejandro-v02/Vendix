@@ -106,9 +106,15 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Base para la fase 3: `TenantEntity` y `TenantRepository` obligan a filtrar por `business_id` en lecturas, altas y borrados, y no dejan actualizar el registro de otro negocio.
 - Probado: 42 pruebas unitarias y 22 e2e del backend (8 nuevas de aislamiento); lint y build limpios. No hay migración.
 
+## Semana 2, día 4
+
+- Los permisos salen de la tabla de [ROLES.md](ROLES.md): cada rol incluye los del inferior, y `canAssignRole` aplica las reglas del OWNER único y de no dar un rol superior.
+- `@RequirePermission(...)` protege una ruta con sesión, negocio activo y permiso; ante la duda responde 403.
+- `GET /api/businesses/current` devuelve los permisos del rol; `PATCH` cambia nombre, moneda o zona horaria (OWNER y ADMIN) y `DELETE` elimina el negocio con su nombre como confirmación (solo OWNER).
+- Probado: 57 pruebas unitarias y 29 e2e del backend (7 nuevas de roles, con las cuatro personas); lint y build limpios. No hay migración.
+
 ## Pendiente para la Fase 2
 
-- Roles y permisos por ruta.
 - Límite de intentos en registro e inicio de sesión, renovación y cierre de sesión.
 - Verificación de correo y recuperación de contraseña.
 - Pantallas de acceso del frontend conectadas a la API.

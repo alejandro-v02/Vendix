@@ -31,3 +31,8 @@
 | 27 | El negocio activo se indica en cada petición con `X-Business-Id` y se valida contra las membresías | El token no lleva negocio ni rol: una persona puede tener varios negocios y quitarle el acceso debe valer al instante |
 | 28 | Un negocio ajeno, inexistente o desactivado responde el mismo 404 | Probar identificadores no permite descubrir qué negocios existen |
 | 29 | Los recursos comerciales extienden `TenantEntity` y se consultan con `TenantRepository` | El filtro por `business_id` no depende de que cada consulta se acuerde de ponerlo; un id de otro negocio simplemente no existe |
+| 30 | Los permisos son una tabla en código (rol → lista de permisos), no una tabla de base de datos | Los roles son cuatro y fijos; cambiarlos exige revisión y pruebas, no un formulario |
+| 31 | Cada rol incluye los permisos del inferior | La tabla no se contradice y agregar un permiso a un rol lo da a los de arriba |
+| 32 | Ante la duda se niega: sin negocio activo o sin permiso declarado, 403 | Olvidar una anotación no debe dejar una ruta abierta |
+| 33 | La dirección de la tienda no se edita | Un cambio rompe enlaces, códigos QR y buscadores |
+| 34 | Eliminar un negocio exige escribir su nombre exacto | Es irreversible para quien lo usa; el nombre evita el clic por descuido |

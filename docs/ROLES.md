@@ -27,4 +27,11 @@ Reglas:
 - Nadie puede darle a otro un rol superior al suyo.
 - **Vendix Platform** (administración global del SaaS) usa un rol aparte, `PLATFORM_ADMIN`, que no pertenece a ningún negocio.
 
-Estado: tabla decidida; el backend la aplicará con un guard de roles cuando existan los módulos de negocio (Semana 2 en adelante).
+## Cómo se aplica
+
+- Backend: `modules/businesses/permissions.ts` convierte esta tabla en permisos (`sales.void`, `team.manage`…). Cada rol incluye los del inferior.
+- Una ruta se protege con `@RequirePermission(Permission.X)`: valida la sesión, que la persona pertenezca al negocio de `X-Business-Id` y que su rol tenga el permiso; si no, 403.
+- `canAssignRole` aplica las reglas de arriba al cambiar roles (día 7: gestión del equipo).
+- `GET /api/businesses/current` devuelve los permisos del rol para que el frontend oculte lo que no se puede usar.
+
+Estado: aplicado en el backend a la configuración y eliminación del negocio; los módulos comerciales lo usarán al crearse (fase 3).

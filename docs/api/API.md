@@ -74,11 +74,30 @@ Toda ruta que trabaja con los datos de un negocio indica en cuál con el encabez
 
 ## GET /api/businesses/current
 
-El negocio activo (el del encabezado) con el rol de quien pregunta. Sirve al frontend para comprobar el negocio elegido y mostrar lo que su rol permite.
+El negocio activo (el del encabezado) con el rol de quien pregunta y la lista de permisos de ese rol. El frontend la usa para mostrar solo lo que se puede hacer; el backend vuelve a comprobarlo en cada ruta.
 
 ```json
-{ "id": "…", "name": "Tienda La Esquina", "slug": "la-esquina", "currency": "COP", "timezone": "America/Bogota", "role": "OWNER" }
+{ "id": "…", "name": "Tienda La Esquina", "slug": "la-esquina", "currency": "COP", "timezone": "America/Bogota", "role": "MANAGER",
+  "permissions": ["sales.charge", "sales.void", "inventory.view", "inventory.manage", "…"] }
 ```
+
+## PATCH /api/businesses/current
+
+Cambia `name`, `currency` o `timezone` del negocio activo (se envía solo lo que cambia; al menos un dato). Permiso `business.settings`: OWNER y ADMIN. La dirección de la tienda (`slug`) no se puede cambiar: rompería los enlaces que los clientes ya tienen, y enviarla responde 400. Responde 200 con el mismo cuerpo que `GET /current`.
+
+## DELETE /api/businesses/current
+
+Elimina el negocio activo (borrado lógico). Permiso `business.delete`: solo OWNER. Hay que confirmar con el nombre exacto:
+
+```json
+{ "confirmName": "Tienda La Esquina" }
+```
+
+Responde 204. Si el nombre no coincide, 400. Después de eliminarlo nadie puede entrar a ese negocio (404) y su dirección queda libre.
+
+## Permisos
+
+Una ruta protegida con `@RequirePermission` responde **403 "No tienes permiso para hacer esto"** si el rol de la persona en el negocio activo no tiene el permiso. La tabla de qué rol tiene cada permiso está en [ROLES.md](../ROLES.md).
 
 ## CORS
 

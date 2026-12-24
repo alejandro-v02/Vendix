@@ -31,7 +31,7 @@
 | 1 | Registro, inicio de sesión y token | Hecho |
 | 2 | Crear negocios; quien lo crea queda como OWNER | Hecho |
 | 3 | Aislamiento de datos por negocio | Hecho |
-| 4 | Roles y permisos | Pendiente |
+| 4 | Roles y permisos | Hecho |
 | 5 | Renovación de sesión y límite de intentos | Pendiente |
 | 6 | Acceso y registro en el frontend | Pendiente |
 | 7 | Gestión de usuarios del negocio y cierre | Pendiente |
