@@ -9,6 +9,7 @@ import { StatCard } from '../../shared/stat-card/stat-card';
 import { StatusPill, Tone } from '../../shared/status-pill/status-pill';
 import { FormModal } from '../../shared/form-modal/form-modal';
 import { PRODUCT_FORM } from '../../shared/form-modal/forms';
+import { Access } from '../../core/access/access.service';
 import { DemoStore } from '../../core/data/demo-store';
 
 /** Inventario con datos de ejemplo mientras llega el módulo real de productos. */
@@ -19,7 +20,9 @@ import { DemoStore } from '../../core/data/demo-store';
     <header class="intro">
       <h2>Inventario</h2>
       <app-status-pill>Datos de ejemplo</app-status-pill>
-      <button type="button" class="vx-action" (click)="form.set(true)">Nuevo producto</button>
+      @if (access.can('inventory.manage')) {
+        <button type="button" class="vx-action" (click)="form.set(true)">Nuevo producto</button>
+      }
     </header>
 
     <div class="summary vx-stagger">
@@ -140,6 +143,7 @@ import { DemoStore } from '../../core/data/demo-store';
 })
 export class Inventory {
   protected readonly store = inject(DemoStore);
+  protected readonly access = inject(Access);
   protected readonly form = signal(false);
   protected readonly spec = PRODUCT_FORM;
 

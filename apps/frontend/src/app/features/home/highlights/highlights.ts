@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Access } from '../../../core/access/access.service';
+import type { Permission } from '../../../core/access/access';
 import { Card } from '../../../shared/card/card';
 import { Icon, IconName } from '../../../shared/icon/icon';
 
@@ -24,7 +26,7 @@ import { Icon, IconName } from '../../../shared/icon/icon';
 
       <app-card class="quick" heading="Acciones rápidas">
         <nav aria-label="Acciones rápidas">
-          @for (a of actions; track a.label) {
+          @for (a of actions(); track a.label) {
             <a [routerLink]="a.path" [style.--a]="a.a" [style.--b]="a.b">
               <app-icon [name]="a.icon" [size]="24" /><span>{{ a.label }}</span>
             </a>
@@ -128,12 +130,17 @@ import { Icon, IconName } from '../../../shared/icon/icon';
   `,
 })
 export class Highlights {
-  protected readonly actions: { label: string; path: string; icon: IconName; a: string; b: string }[] = [
-    { label: 'Nueva venta', path: '/ventas', icon: 'cart', a: '#2f6bff', b: '#00b4d8' },
-    { label: 'Agregar producto', path: '/inventario', icon: 'box', a: '#00a878', b: '#6fbf0a' },
-    { label: 'Registrar gasto', path: '/gastos', icon: 'wallet', a: '#f08800', b: '#ff4d5e' },
-    { label: 'Nuevo cliente', path: '/clientes', icon: 'users', a: '#8a4dff', b: '#ff3d8b' },
+  private readonly access = inject(Access);
+
+  private static readonly ACTIONS: { label: string; path: string; icon: IconName; a: string; b: string; permission: Permission }[] = [
+    { label: 'Nueva venta', path: '/ventas', icon: 'cart', a: '#2f6bff', b: '#00b4d8', permission: 'sales.charge' },
+    { label: 'Agregar producto', path: '/inventario', icon: 'box', a: '#00a878', b: '#6fbf0a', permission: 'inventory.manage' },
+    { label: 'Registrar gasto', path: '/gastos', icon: 'wallet', a: '#f08800', b: '#ff4d5e', permission: 'expenses.manage' },
+    { label: 'Nuevo cliente', path: '/clientes', icon: 'users', a: '#8a4dff', b: '#ff3d8b', permission: 'customers.manage' },
   ];
+
+  /** Solo los accesos que el rol puede usar. */
+  protected readonly actions = computed(() => Highlights.ACTIONS.filter((a) => this.access.can(a.permission)));
 
   protected readonly top = [
     { place: 1, icon: 'shirt' as const, name: 'Camiseta', units: 86 },

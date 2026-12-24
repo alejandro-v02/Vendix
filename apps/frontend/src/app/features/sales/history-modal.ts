@@ -1,4 +1,5 @@
 import { Component, computed, inject, model, signal } from '@angular/core';
+import { Access } from '../../core/access/access.service';
 import { DemoStore } from '../../core/data/demo-store';
 import { ToastService } from '../../core/notifications/toast.service';
 import { Modal } from '../../shared/modal/modal';
@@ -28,7 +29,7 @@ import { CopPipe } from '../../shared/pipes/cop.pipe';
                   <button type="button" class="danger" (click)="cancelSale(s.id)">Sí, anular</button>
                   <button type="button" class="plain" (click)="confirming.set('')">No</button>
                 </span>
-              } @else {
+              } @else if (access.can('sales.void')) {
                 <button type="button" class="plain" (click)="confirming.set(s.id)">Anular</button>
               }
             </li>
@@ -73,6 +74,7 @@ export class HistoryModal {
   readonly open = model(false);
   protected readonly store = inject(DemoStore);
   private readonly toast = inject(ToastService);
+  protected readonly access = inject(Access);
   protected readonly confirming = signal('');
 
   protected readonly recent = computed(() => this.store.sales().slice(0, 5));

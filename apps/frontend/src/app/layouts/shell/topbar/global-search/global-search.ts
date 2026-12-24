@@ -1,5 +1,6 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { Access } from '../../../../core/access/access.service';
 import { SearchFocus } from '../../../../core/search/search-focus';
 import { DemoStore } from '../../../../core/data/demo-store';
 import { MODULES, prepare, search, SearchResult } from '../../../../core/search/search-index';
@@ -23,12 +24,17 @@ export class GlobalSearch {
   protected readonly open = signal(false);
   protected readonly cursor = signal(0);
   private readonly store = inject(DemoStore);
+  private readonly access = inject(Access);
   /** Se rehace solo cuando cambian los datos: lo que vendes, compras o registras también se encuentra. */
   private readonly index = computed(() => prepare({
     inventory: this.store.products(), customers: this.store.customers(), purchases: this.store.purchases(),
     expenses: this.store.expenses(), team: this.store.team(), catalog: this.store.catalog(),
   }));
-  protected readonly results = computed(() => (this.query().trim() ? search(this.query(), 8, this.index()) : MODULES.slice(0, 6)));
+  /** Solo se ofrece lo que el rol puede abrir. */
+  protected readonly results = computed(() => {
+    const allowed = (r: SearchResult) => this.access.canOpen(r.path);
+    return this.query().trim() ? search(this.query(), 24, this.index()).filter(allowed).slice(0, 8) : MODULES.filter(allowed).slice(0, 6);
+  });
 
   protected type(value: string): void {
     this.query.set(value);
