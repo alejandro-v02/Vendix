@@ -1,5 +1,8 @@
 import { BusinessRole } from './business-membership.entity';
 
+/** Clave con la que `@RequirePermission` guarda el permiso en la ruta. */
+export const REQUIRED_PERMISSION = 'vendix:required-permission';
+
 /** Lo que una persona puede hacer dentro de un negocio. La tabla completa está en docs/ROLES.md. */
 export enum Permission {
   SalesCharge = 'sales.charge',
