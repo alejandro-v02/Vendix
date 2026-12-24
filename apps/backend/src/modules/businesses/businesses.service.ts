@@ -13,6 +13,9 @@ import { BusinessContext } from './business-context';
 import { BusinessMembership, BusinessRole } from './business-membership.entity';
 import { Business } from './business.entity';
 import { CreateBusinessDto } from './dto/create-business.dto';
+import { DeleteBusinessDto } from './dto/delete-business.dto';
+import { UpdateBusinessDto } from './dto/update-business.dto';
+import { Permission, ROLE_PERMISSIONS } from './permissions';
 import { slugify, withSuffix } from './slug';
 
 /** Un negocio tal como lo ve quien pertenece a él, con su rol. */
@@ -23,6 +26,11 @@ export interface BusinessSummary {
   currency: string;
   timezone: string;
   role: BusinessRole;
+}
+
+/** El negocio activo con lo que el rol de quien pregunta puede hacer en él. */
+export interface CurrentBusinessSummary extends BusinessSummary {
+  permissions: Permission[];
 }
 
 const SLUG_TAKEN = 'Esa dirección de tienda ya está en uso';
@@ -81,10 +89,54 @@ export class BusinessesService {
   async current({
     businessId,
     role,
-  }: BusinessContext): Promise<BusinessSummary> {
+  }: BusinessContext): Promise<CurrentBusinessSummary> {
     const business = await this.businesses.findOneBy({ id: businessId });
     if (!business) throw new NotFoundException('Negocio no encontrado');
-    return toSummary(business, role);
+    return {
+      ...toSummary(business, role),
+      permissions: [...ROLE_PERMISSIONS[role]],
+    };
+  }
+
+  /** Cambia nombre, moneda o zona horaria. Solo lo que viene en la petición. */
+  async update(
+    context: BusinessContext,
+    dto: UpdateBusinessDto,
+  ): Promise<CurrentBusinessSummary> {
+    const changes = {
+      ...(dto.name !== undefined && { name: dto.name }),
+      ...(dto.currency !== undefined && { currency: dto.currency }),
+      ...(dto.timezone !== undefined && { timezone: dto.timezone }),
+    };
+    if (!Object.keys(changes).length) {
+      throw new BadRequestException('Indica al menos un dato para cambiar');
+    }
+    if (dto.timezone !== undefined && !isValidTimezone(dto.timezone)) {
+      throw new BadRequestException('La zona horaria no es válida');
+    }
+    await this.businesses.update({ id: context.businessId }, changes);
+    return this.current(context);
+  }
+
+  /**
+   * Elimina el negocio (borrado lógico). Pide escribir su nombre exacto para que no sea un
+   * descuido. Su dirección queda libre para volver a usarse.
+   */
+  async remove(
+    { businessId }: BusinessContext,
+    dto: DeleteBusinessDto,
+  ): Promise<void> {
+    const business = await this.businesses.findOneBy({ id: businessId });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+    if (dto.confirmName !== business.name) {
+      throw new BadRequestException(
+        'El nombre no coincide: escribe el nombre exacto del negocio para eliminarlo',
+      );
+    }
+    await this.dataSource.transaction(async (manager) => {
+      await manager.update(Business, { id: businessId }, { isActive: false });
+      await manager.softDelete(Business, { id: businessId });
+    });
   }
 
   /** Los negocios a los que pertenece el usuario, del más reciente al más antiguo. */
