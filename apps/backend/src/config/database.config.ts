@@ -1,9 +1,10 @@
 import { DataSourceOptions } from 'typeorm';
 import { Business } from '../modules/businesses/business.entity';
 import { BusinessMembership } from '../modules/businesses/business-membership.entity';
+import { RefreshToken } from '../modules/auth/refresh-token.entity';
 import { User } from '../modules/users/user.entity';
 
-export const ENTITIES = [User, Business, BusinessMembership];
+export const ENTITIES = [User, Business, BusinessMembership, RefreshToken];
 
 /** Opciones únicas de conexión, compartidas por la app y la CLI de migraciones. */
 export function buildDataSourceOptions(
