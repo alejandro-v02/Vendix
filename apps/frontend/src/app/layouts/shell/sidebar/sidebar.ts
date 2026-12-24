@@ -1,6 +1,6 @@
-import { Component, ElementRef, inject, output, signal } from '@angular/core';
+import { Component, effect, ElementRef, inject, output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { NAV_ITEMS } from '../../../core/navigation/nav-items';
+import { Access } from '../../../core/access/access.service';
 import { Icon } from '../../../shared/icon/icon';
 
 @Component({
@@ -11,7 +11,7 @@ import { Icon } from '../../../shared/icon/icon';
   styleUrl: './sidebar.scss',
 })
 export class Sidebar {
-  protected readonly items = NAV_ITEMS;
+  protected readonly items = inject(Access).items;
 
   /** Se emite al elegir un destino, para que el panel móvil se cierre. */
   readonly navigated = output<void>();
@@ -22,6 +22,14 @@ export class Sidebar {
   protected readonly ready = signal(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // Si cambia el rol, los enlaces se corren: la píldora se recoloca sobre el destino activo.
+    effect(() => {
+      this.items();
+      requestAnimationFrame(() => this.onResize());
+    });
+  }
 
   protected onResize(): void {
     const link = this.host.nativeElement.querySelector<HTMLElement>('nav a.active');

@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
+import { moduleGuard } from './core/access/module.guard';
 import { Shell } from './layouts/shell/shell';
 
 /** Páginas que viven dentro del layout principal (menú y barra superior). */
-export const pages: Routes = [
+const modules: Routes = [
   {
     path: 'inicio',
     title: 'Inicio',
@@ -64,6 +65,9 @@ export const pages: Routes = [
     loadComponent: () => import('./features/guia/guia').then((m) => m.Guia),
   },
 ];
+
+/** Cada módulo pasa por `moduleGuard`: el rol decide cuáles puede abrir. */
+export const pages: Routes = modules.map((page) => ({ ...page, canActivate: [moduleGuard] }));
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
