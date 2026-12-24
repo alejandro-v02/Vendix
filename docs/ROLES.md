@@ -34,4 +34,6 @@ Reglas:
 - `canAssignRole` aplica las reglas de arriba al cambiar roles (día 7: gestión del equipo).
 - `GET /api/businesses/current` devuelve los permisos del rol para que el frontend oculte lo que no se puede usar.
 
+- Frontend: `core/access` repite la tabla para mostrar u ocultar. El menú, las rutas (`moduleGuard`, que redirige al inicio con un aviso), el buscador, las acciones rápidas de Inicio y los botones de anular ventas y crear productos dependen del rol. Mientras la sesión sea simulada, el menú de la cuenta tiene "Ver el panel como" para probar cada rol.
+
 Estado: aplicado en el backend a la configuración y eliminación del negocio; los módulos comerciales lo usarán al crearse (fase 3).
