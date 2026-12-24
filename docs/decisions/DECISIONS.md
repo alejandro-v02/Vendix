@@ -28,3 +28,6 @@
 | 24 | Crear un negocio guarda el negocio y la membresía OWNER en una sola transacción | No puede existir un negocio sin dueño |
 | 25 | El `slug` se genera desde el nombre y, si está tomado, se agrega un número; uno elegido y ocupado da 409 | Quien no elige dirección no se frena, y quien la elige sabe exactamente qué obtuvo |
 | 26 | El índice único decide cuando dos personas piden la misma dirección a la vez | Revisar antes de guardar no basta con peticiones simultáneas; el choque se resuelve con la siguiente dirección |
+| 27 | El negocio activo se indica en cada petición con `X-Business-Id` y se valida contra las membresías | El token no lleva negocio ni rol: una persona puede tener varios negocios y quitarle el acceso debe valer al instante |
+| 28 | Un negocio ajeno, inexistente o desactivado responde el mismo 404 | Probar identificadores no permite descubrir qué negocios existen |
+| 29 | Los recursos comerciales extienden `TenantEntity` y se consultan con `TenantRepository` | El filtro por `business_id` no depende de que cada consulta se acuerde de ponerlo; un id de otro negocio simplemente no existe |

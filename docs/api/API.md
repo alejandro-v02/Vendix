@@ -62,9 +62,27 @@ Responde 201:
 
 Los negocios activos a los que pertenece la sesión, del más reciente al más antiguo, con el rol de la persona en cada uno. Nadie ve los negocios de otra persona.
 
+## Negocio activo (`X-Business-Id`)
+
+Toda ruta que trabaja con los datos de un negocio indica en cuál con el encabezado `X-Business-Id: <id del negocio>`, además del token. El servidor comprueba que la sesión pertenezca a ese negocio; el rol sale de esa membresía, no del token.
+
+| Caso | Respuesta |
+|---|---|
+| Sin token válido | 401 |
+| Falta el encabezado o no es un identificador | 400 |
+| El negocio no existe, está desactivado, o la persona no pertenece a él | 404 "Negocio no encontrado" (la misma respuesta en los cuatro casos, para no revelar qué negocios existen) |
+
+## GET /api/businesses/current
+
+El negocio activo (el del encabezado) con el rol de quien pregunta. Sirve al frontend para comprobar el negocio elegido y mostrar lo que su rol permite.
+
+```json
+{ "id": "…", "name": "Tienda La Esquina", "slug": "la-esquina", "currency": "COP", "timezone": "America/Bogota", "role": "OWNER" }
+```
+
 ## CORS
 
-Solo se aceptan los orígenes de la variable `FRONTEND_URL` (varios, separados por comas). Por defecto `http://localhost:4200`.
+Solo se aceptan los orígenes de la variable `FRONTEND_URL` (varios, separados por comas). Por defecto `http://localhost:4200`. Los encabezados permitidos son `Content-Type`, `Authorization` y `X-Business-Id`.
 
 ## Errores
 

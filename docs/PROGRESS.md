@@ -98,9 +98,17 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Anular una compra devuelve el stock; si parte ya se vendió, no deja y lo explica.
 - Los formularios ahora tienen id propio (con dos en una pantalla, el botón de enviar disparaba el otro), validan cantidades y valores en cero, y esconden los datos opcionales tras "Más datos" para no hacer scroll en el celular.
 
+## Semana 2, día 3
+
+- El negocio activo se elige con el encabezado `X-Business-Id`; `BusinessContextGuard` comprueba que la sesión pertenezca a él y deja el rol de esa membresía.
+- Un negocio ajeno, inexistente o desactivado responde el mismo 404, y quitar la membresía corta el acceso al instante.
+- `GET /api/businesses/current` devuelve el negocio activo con el rol de quien pregunta; CORS permite el nuevo encabezado.
+- Base para la fase 3: `TenantEntity` y `TenantRepository` obligan a filtrar por `business_id` en lecturas, altas y borrados, y no dejan actualizar el registro de otro negocio.
+- Probado: 42 pruebas unitarias y 22 e2e del backend (8 nuevas de aislamiento); lint y build limpios. No hay migración.
+
 ## Pendiente para la Fase 2
 
-- Aislamiento por `business_id`, roles y permisos.
+- Roles y permisos por ruta.
 - Límite de intentos en registro e inicio de sesión, renovación y cierre de sesión.
 - Verificación de correo y recuperación de contraseña.
 - Pantallas de acceso del frontend conectadas a la API.

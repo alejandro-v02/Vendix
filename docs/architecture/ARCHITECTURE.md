@@ -45,7 +45,7 @@ Estructura objetivo:
 
 ## Multiempresa
 
-Base de datos compartida y columna `business_id` en los recursos comerciales. El negocio activo se validará contra las membresías del usuario autenticado (fase 2).
+Base de datos compartida y columna `business_id` en los recursos comerciales. El negocio activo llega en el encabezado `X-Business-Id` y `BusinessContextGuard` lo valida contra las membresías de la sesión. Los recursos comerciales extienden `TenantEntity` (columna `business_id`) y los servicios los consultan con `TenantRepository`, que fuerza el negocio en lecturas, altas y borrados.
 
 ## Infraestructura objetivo
 
