@@ -113,9 +113,15 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - `GET /api/businesses/current` devuelve los permisos del rol; `PATCH` cambia nombre, moneda o zona horaria (OWNER y ADMIN) y `DELETE` elimina el negocio con su nombre como confirmación (solo OWNER).
 - Probado: 57 pruebas unitarias y 29 e2e del backend (7 nuevas de roles, con las cuatro personas); lint y build limpios. No hay migración.
 
+## Semana 2, día 5
+
+- Sesión con dos tokens: acceso de 15 minutos y renovación de 30 días, que se guarda solo como huella SHA-256, rota en cada uso y, si reaparece uno ya usado, cierra toda la sesión (con 10 segundos de margen para doble clic).
+- `POST /api/auth/refresh`, `/logout` (este dispositivo) y `/logout-all`; el inicio de sesión entrega `refreshToken`. Nueva tabla `refresh_tokens` con su migración (probada también al revertir).
+- Límite de intentos: inicio de sesión por IP y correo, por IP, registro por IP y un límite general; responde 429 con `Retry-After`. `/api/health` no lo gasta y `TRUST_PROXY` permite leer la IP real tras un proxy.
+- Probado: 65 pruebas unitarias y 44 e2e del backend (15 nuevas: 10 de sesiones y 5 de límites); lint y build limpios.
+
 ## Pendiente para la Fase 2
 
-- Límite de intentos en registro e inicio de sesión, renovación y cierre de sesión.
 - Verificación de correo y recuperación de contraseña.
 - Pantallas de acceso del frontend conectadas a la API.
 - Despliegue y backups (Fase 7).

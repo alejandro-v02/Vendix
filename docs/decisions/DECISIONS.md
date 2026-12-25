@@ -23,7 +23,7 @@
 | 19 | Las migraciones generadas no pasan por el linter | Son historial: reformatearlas no aporta y ensucia el diff |
 | 20 | `email` y `slug` usan índices únicos parciales (`deleted_at IS NULL`) | Lo borrado lógicamente se puede volver a usar |
 | 21 | Contraseñas con `scrypt` de Node (N=2^15, r=8, p=3) | Recomendado por OWASP y sin dependencias nativas; los parámetros se guardan con el hash |
-| 22 | Sesión con JWT firmado, válido 1 día | API sin estado; la renovación y el cierre de sesión llegan más adelante en la fase 2 |
+| 22 | Sesión con JWT firmado (desde la decisión 35 dura 15 minutos y se renueva) | API sin estado; sin consultar la base de datos en cada petición |
 | 23 | El token solo lleva el id del usuario | Los roles dependen del negocio y se consultan en cada petición |
 | 24 | Crear un negocio guarda el negocio y la membresía OWNER en una sola transacción | No puede existir un negocio sin dueño |
 | 25 | El `slug` se genera desde el nombre y, si está tomado, se agrega un número; uno elegido y ocupado da 409 | Quien no elige dirección no se frena, y quien la elige sabe exactamente qué obtuvo |
@@ -36,3 +36,11 @@
 | 32 | Ante la duda se niega: sin negocio activo o sin permiso declarado, 403 | Olvidar una anotación no debe dejar una ruta abierta |
 | 33 | La dirección de la tienda no se edita | Un cambio rompe enlaces, códigos QR y buscadores |
 | 34 | Eliminar un negocio exige escribir su nombre exacto | Es irreversible para quien lo usa; el nombre evita el clic por descuido |
+| 35 | Token de acceso de 15 minutos y token de renovación opaco de 30 días | Un token de acceso robado dura poco; la persona no tiene que iniciar sesión cada 15 minutos |
+| 36 | Del token de renovación solo se guarda su huella SHA-256 | Quien lea la base de datos no puede usar los tokens (son aleatorios de 256 bits, no hace falta un hash lento) |
+| 37 | El token de renovación rota en cada uso y su reutilización cierra toda la familia | Un token robado se delata solo: el primero que lo use después del otro deja al otro fuera, y se cierra la sesión entera |
+| 38 | Margen de 10 segundos para un token recién usado | Dos pestañas o un doble clic renovando a la vez no deben cerrar una sesión legítima |
+| 39 | Los tokens viajan en el cuerpo de la petición (no en cookies) | El frontend es una SPA en otro dominio; las cookies exigirían CSRF y SameSite a medida. Se revisa si hace falta endurecer el almacenamiento en el navegador |
+| 40 | Cerrar sesión responde 204 aunque el token no exista | No revela qué tokens existen y se puede reintentar sin miedo |
+| 41 | El límite de inicio de sesión cuenta por IP y correo, y hay otro solo por IP | Bloquear solo por correo dejaría a cualquiera bloquear la cuenta ajena; solo por IP no frenaría a quien repite una cuenta desde varias |
+| 42 | Los contadores del límite viven en memoria | Una sola instancia por ahora; con varias hará falta un almacén compartido (Redis) |

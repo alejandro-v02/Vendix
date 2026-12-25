@@ -29,10 +29,35 @@ Errores: 400 si algún dato no es válido o sobra un campo; 409 si el correo ya 
 Recibe `email` y `password`. Responde 200:
 
 ```json
-{ "accessToken": "jwt", "user": { "id": "uuid", "email": "ana@ejemplo.com", "fullName": "Ana Gómez" } }
+{ "accessToken": "jwt", "refreshToken": "token opaco de 43 caracteres", "user": { "id": "uuid", "email": "ana@ejemplo.com", "fullName": "Ana Gómez" } }
 ```
 
-Un correo inexistente y una contraseña incorrecta responden el mismo 401.
+Un correo inexistente y una contraseña incorrecta responden el mismo 401. Demasiados intentos responden 429 (ver [Límite de intentos](#límite-de-intentos)).
+
+## Sesión: dos tokens
+
+- `accessToken`: JWT que dura **15 minutos**. Va en `Authorization: Bearer …` en cada petición.
+- `refreshToken`: token opaco que dura **30 días**. Solo sirve para pedir tokens nuevos. En la base de datos se guarda su huella SHA-256, nunca el token.
+
+Cada vez que se usa el `refreshToken` se entrega uno nuevo y el anterior deja de servir (**rotación**). Si alguien presenta un token que ya se había usado, se asume que fue robado y se cierra **toda la sesión** de ese inicio: tanto quien lo robó como la víctima deben volver a iniciar sesión. Un token usado hace menos de 10 segundos solo se rechaza (un doble clic o dos pestañas renovando a la vez no cierran la sesión).
+
+El token de acceso es un JWT sin estado: tras cerrar sesión puede seguir valiendo hasta 15 minutos; por eso dura tan poco.
+
+## POST /api/auth/refresh
+
+```json
+{ "refreshToken": "…" }
+```
+
+Responde 200 con el mismo cuerpo que el inicio de sesión (tokens nuevos y el usuario). 401 si el token no existe, venció, ya se usó, o la cuenta ya no existe; 400 si no tiene la forma de un token.
+
+## POST /api/auth/logout
+
+Cierra la sesión del dispositivo: recibe `{ "refreshToken": "…" }` y responde siempre 204, exista o no el token (no revela cuáles existen). Las sesiones de otros dispositivos siguen abiertas.
+
+## POST /api/auth/logout-all
+
+Requiere sesión. Cierra las sesiones de la persona en todos sus dispositivos. Responde 204.
 
 ## GET /api/auth/me
 
@@ -98,6 +123,19 @@ Responde 204. Si el nombre no coincide, 400. Después de eliminarlo nadie puede 
 ## Permisos
 
 Una ruta protegida con `@RequirePermission` responde **403 "No tienes permiso para hacer esto"** si el rol de la persona en el negocio activo no tiene el permiso. La tabla de qué rol tiene cada permiso está en [ROLES.md](../ROLES.md).
+
+## Límite de intentos
+
+Pasado el límite, la API responde **429** "Demasiados intentos. Espera unos minutos antes de volver a intentarlo." con el encabezado `Retry-After` (segundos de espera). Los contadores son por IP, en memoria de cada instancia.
+
+| Qué se limita | Por defecto | Cuenta por |
+|---|---|---|
+| Inicio de sesión de un mismo correo | 5 cada 5 minutos | IP **y** correo (mayúsculas y espacios no cuentan) |
+| Inicio de sesión desde una IP, con cualquier correo | 20 cada 5 minutos | IP |
+| Cuentas nuevas | 5 cada hora | IP |
+| Toda la API | 120 por minuto | IP |
+
+`GET /api/health` no gasta el límite general, para no estorbar a los monitores. Contar el correo junto con la IP evita que alguien bloquee la cuenta de otra persona desde su propia conexión. Las cantidades se ajustan con `RATE_LIMIT_GENERAL`, `RATE_LIMIT_LOGIN`, `RATE_LIMIT_LOGIN_IP` y `RATE_LIMIT_REGISTER`; detrás de un proxy hay que indicar `TRUST_PROXY` para leer la IP real.
 
 ## CORS
 
