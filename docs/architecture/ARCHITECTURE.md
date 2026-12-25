@@ -43,6 +43,13 @@ Estructura objetivo:
 - En producción el frontend (Cloudflare Pages) y la API estarán en dominios distintos. La dirección se cambia con el token `API_URL` y el backend acepta los orígenes de `FRONTEND_URL` (CORS).
 - Todo error HTTP llega a las pantallas como un `ApiError` con un mensaje legible.
 
+## Sesión en el frontend
+
+- `core/auth/session.store.ts`: el estado de la sesión. El token de acceso (15 minutos) vive **solo en memoria**; el de renovación y el usuario se guardan en el navegador para no pedir iniciar sesión cada vez. El negocio activo también.
+- `core/auth/auth.api.ts`: iniciar sesión, registrar, renovar y cerrar sesión. Cerrar sesión borra la sesión local primero, así que funciona aunque la API no responda. Las llamadas de acceso van marcadas como públicas: no llevan token ni se reintentan.
+- `core/auth/auth.interceptor.ts`: a toda petición a la API le agrega `Authorization` y `X-Business-Id`. Ante un 401 renueva la sesión y repite la petición **una** vez; si fallan varias a la vez comparten una sola renovación. Tras recargar la página, renueva antes de la primera petición. Si la API rechaza la renovación, cierra la sesión local y lleva a `/acceso`; un corte de red no cierra nada.
+- Los tokens guardados en el navegador están expuestos a un ataque XSS: por eso el de acceso no se guarda y el de renovación rota en cada uso (ver decisiones 35 a 39). La pantalla de acceso se conecta a esta capa en la Semana 2, día 6.
+
 ## Multiempresa
 
 Base de datos compartida y columna `business_id` en los recursos comerciales. El negocio activo llega en el encabezado `X-Business-Id` y `BusinessContextGuard` lo valida contra las membresías de la sesión. Los recursos comerciales extienden `TenantEntity` (columna `business_id`) y los servicios los consultan con `TenantRepository`, que fuerza el negocio en lecturas, altas y borrados.
