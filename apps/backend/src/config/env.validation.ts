@@ -67,6 +67,34 @@ export class EnvironmentVariables {
   @Min(1)
   @Max(365)
   REFRESH_TOKEN_DAYS?: number;
+
+  /** Peticiones permitidas por ventana; ver `rate-limit.config.ts`. */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  RATE_LIMIT_GENERAL?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  RATE_LIMIT_LOGIN?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  RATE_LIMIT_LOGIN_IP?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  RATE_LIMIT_REGISTER?: number;
+
+  /** Cuántos proxies hay delante de la API (0 si ninguno); así se lee la IP real. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(5)
+  TRUST_PROXY?: number;
 }
 
 /** Detiene el arranque si falta o está mal una variable. No imprime los valores. */

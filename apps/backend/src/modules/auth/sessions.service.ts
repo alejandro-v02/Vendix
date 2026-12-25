@@ -33,7 +33,8 @@ export class SessionsService {
     private readonly tokens: Repository<RefreshToken>,
     config: ConfigService,
   ) {
-    this.lifetimeMs = config.get<number>('REFRESH_TOKEN_DAYS', 30) * DAY_MS;
+    // El valor viene del entorno como texto.
+    this.lifetimeMs = Number(config.get('REFRESH_TOKEN_DAYS', 30)) * DAY_MS;
   }
 
   /** Emite un token nuevo. Sin `familyId` empieza una sesión nueva. */
