@@ -24,6 +24,18 @@ describe('validateEnv', () => {
     );
   });
 
+  it('valida la duración de la sesión', () => {
+    expect(() =>
+      validateEnv({ ...valid, REFRESH_TOKEN_DAYS: '30' }),
+    ).not.toThrow();
+    expect(() => validateEnv({ ...valid, REFRESH_TOKEN_DAYS: '0' })).toThrow(
+      'REFRESH_TOKEN_DAYS',
+    );
+    expect(() =>
+      validateEnv({ ...valid, REFRESH_TOKEN_DAYS: 'mucho' }),
+    ).toThrow('REFRESH_TOKEN_DAYS');
+  });
+
   it('rechaza un puerto que no es un número', () => {
     expect(() => validateEnv({ ...valid, DB_PORT: 'abc' })).toThrow('DB_PORT');
   });

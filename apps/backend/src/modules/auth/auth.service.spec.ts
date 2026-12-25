@@ -4,6 +4,14 @@ import { QueryFailedError, Repository } from 'typeorm';
 import { User } from '../users/user.entity';
 import { AuthService } from './auth.service';
 import { hashPassword } from './password';
+import { SessionsService } from './sessions.service';
+
+const sessionsFake = () => ({
+  issue: jest.fn().mockResolvedValue('token-de-renovacion'),
+  rotate: jest.fn(),
+  revokeAll: jest.fn().mockResolvedValue(undefined),
+  revokeSessionOf: jest.fn().mockResolvedValue(undefined),
+});
 
 const dto = {
   email: 'ana@ejemplo.com',
@@ -22,6 +30,7 @@ describe('AuthService.register', () => {
   const service = new AuthService(
     users as unknown as Repository<User>,
     {} as JwtService,
+    sessionsFake() as unknown as SessionsService,
   );
 
   beforeEach(() => {
@@ -63,11 +72,16 @@ describe('AuthService.register', () => {
 });
 
 describe('AuthService.login', () => {
-  const users = { findOne: jest.fn() };
+  const users = { findOne: jest.fn(), findOneBy: jest.fn() };
   const jwt = new JwtService({
     secret: 'una-clave-de-prueba-de-32-caracteres',
   });
-  const service = new AuthService(users as unknown as Repository<User>, jwt);
+  const sessions = sessionsFake();
+  const service = new AuthService(
+    users as unknown as Repository<User>,
+    jwt,
+    sessions as unknown as SessionsService,
+  );
   let stored: Partial<User>;
 
   beforeAll(async () => {
@@ -86,6 +100,28 @@ describe('AuthService.login', () => {
 
     expect(jwt.verify(session.accessToken)).toMatchObject({ sub: 'u-1' });
     expect(session.user).not.toHaveProperty('passwordHash');
+    expect(session.refreshToken).toBe('token-de-renovacion');
+    expect(sessions.issue).toHaveBeenCalledWith('u-1', {});
+  });
+
+  it('la renovación entrega tokens nuevos y el usuario', async () => {
+    sessions.rotate.mockResolvedValue({ userId: 'u-1', refreshToken: 'nuevo' });
+    users.findOneBy.mockResolvedValue(stored);
+
+    const session = await service.refresh({ refreshToken: 'viejo' });
+
+    expect(session.refreshToken).toBe('nuevo');
+    expect(jwt.verify(session.accessToken)).toMatchObject({ sub: 'u-1' });
+  });
+
+  it('si la cuenta ya no existe, la renovación cierra todas sus sesiones', async () => {
+    sessions.rotate.mockResolvedValue({ userId: 'u-1', refreshToken: 'nuevo' });
+    users.findOneBy.mockResolvedValue(null);
+
+    await expect(service.refresh({ refreshToken: 'viejo' })).rejects.toThrow(
+      UnauthorizedException,
+    );
+    expect(sessions.revokeAll).toHaveBeenCalledWith('u-1');
   });
 
   it('da el mismo error con contraseña mala o correo inexistente', async () => {

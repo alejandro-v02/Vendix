@@ -3,12 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule, JwtSignOptions } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../users/user.entity';
+import { RefreshToken } from './refresh-token.entity';
+import { SessionsService } from './sessions.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User]),
+    TypeOrmModule.forFeature([User, RefreshToken]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -16,14 +18,14 @@ import { AuthService } from './auth.service';
         signOptions: {
           expiresIn: config.get<string>(
             'JWT_EXPIRES_IN',
-            '1d',
+            '15m',
           ) as JwtSignOptions['expiresIn'],
         },
       }),
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [AuthService, SessionsService],
   // Los demás módulos validan el token con el mismo JwtService.
   exports: [JwtModule],
 })

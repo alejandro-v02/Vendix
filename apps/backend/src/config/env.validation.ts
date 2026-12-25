@@ -60,6 +60,13 @@ export class EnvironmentVariables {
   @IsOptional()
   @Matches(/^\d+[smhd]$/)
   JWT_EXPIRES_IN?: string;
+
+  /** Cuánto dura una sesión sin volver a iniciar (token de renovación). */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(365)
+  REFRESH_TOKEN_DAYS?: number;
 }
 
 /** Detiene el arranque si falta o está mal una variable. No imprime los valores. */
