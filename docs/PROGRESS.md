@@ -124,7 +124,7 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 
 - Pantalla de acceso conectada a la API: iniciar sesión, crear cuenta (registra e inicia sesión), crear el primer negocio y elegir entre varios. Validación en el formulario, mensajes de la API y estado de «Un momento…» mientras responde.
 - El panel exige sesión o modo demostración; al recargar recupera el negocio activo. Con cuenta, el rol y los permisos vienen de `/businesses/current` y el selector de prueba desaparece. El menú de la cuenta muestra a la persona y el negocio, cambia de negocio y cierra sesión.
-- Probado: 130 pruebas del frontend (27 nuevas) y recorrido real en el navegador contra la API: registro, negocio, recarga, cierre de sesión, clave incorrecta e inicio de sesión; sin scroll en 360×640.
+- Probado: 135 pruebas del frontend (32 nuevas) y recorrido real en el navegador contra la API: registro, negocio, recarga, cierre de sesión, clave incorrecta e inicio de sesión; sin scroll en 360×640.
 
 ## Pendiente para la Fase 2
 
