@@ -31,7 +31,7 @@ Reglas:
 
 - Backend: `modules/businesses/permissions.ts` convierte esta tabla en permisos (`sales.void`, `team.manage`…). Cada rol incluye los del inferior.
 - Una ruta se protege con `@RequirePermission(Permission.X)`: valida la sesión, que la persona pertenezca al negocio de `X-Business-Id` y que su rol tenga el permiso; si no, 403.
-- `canAssignRole` aplica las reglas de arriba al cambiar roles (día 7: gestión del equipo).
+- `canAssignRole` aplica las reglas de arriba al agregar, cambiar de rol y quitar personas (`/api/businesses/current/members`). Además, nadie cambia su propio rol ni se quita a sí mismo.
 - `GET /api/businesses/current` devuelve los permisos del rol para que el frontend oculte lo que no se puede usar.
 
 - Frontend: `core/access` repite la tabla para mostrar u ocultar. El menú, las rutas (`moduleGuard`, que redirige al inicio con un aviso), el buscador, las acciones rápidas de Inicio y los botones de anular ventas y crear productos dependen del rol. Mientras la sesión sea simulada, el menú de la cuenta tiene "Ver el panel como" para probar cada rol.

@@ -126,7 +126,15 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - El panel exige sesión o modo demostración; al recargar recupera el negocio activo. Con cuenta, el rol y los permisos vienen de `/businesses/current` y el selector de prueba desaparece. El menú de la cuenta muestra a la persona y el negocio, cambia de negocio y cierra sesión.
 - Probado: 135 pruebas del frontend (32 nuevas) y recorrido real en el navegador contra la API: registro, negocio, recarga, cierre de sesión, clave incorrecta e inicio de sesión; sin scroll en 360×640.
 
+## Semana 2, día 7
+
+- Equipo del negocio en la API: `GET/POST /api/businesses/current/members` y `PATCH/DELETE .../:id`, con las reglas de `canAssignRole` (dueño intocable, sin cambiar el propio rol, sin tocar a quien tiene tu rango o más). Quitar a alguien le corta el acceso en su siguiente petición.
+- Pantalla de Usuarios conectada: lista paginada, agregar por correo con su rol, cambiar de rol y quitar con confirmación; los botones solo aparecen donde el rol lo permite. En modo demostración sigue con datos de ejemplo.
+- Probado: 65 unitarias y 61 e2e del backend (15 nuevas del equipo), 145 del frontend; recorrido real en el navegador (agregar con error de cuenta inexistente, agregar, cambiar de rol, quitar, móvil 390×800); lint y build limpios. No hay migración.
+- **Cierre de la Fase 2 de la Semana 2–3:** registro, sesión con renovación, límite de intentos, negocios, roles y equipo funcionan de punta a punta.
+
 ## Pendiente para la Fase 2
 
 - Verificación de correo y recuperación de contraseña.
+- Invitaciones por correo (hoy se agrega a quien ya tiene cuenta).
 - Despliegue y backups (Fase 7).

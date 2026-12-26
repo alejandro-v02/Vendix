@@ -120,6 +120,19 @@ Elimina el negocio activo (borrado lógico). Permiso `business.delete`: solo OWN
 
 Responde 204. Si el nombre no coincide, 400. Después de eliminarlo nadie puede entrar a ese negocio (404) y su dirección queda libre.
 
+## Equipo del negocio (`/api/businesses/current/members`)
+
+Requieren sesión, `X-Business-Id` y el permiso `team.manage` (ADMIN y OWNER).
+
+| Ruta | Qué hace |
+|---|---|
+| `GET` | Lista al equipo: `id` de la membresía, `userId`, `email`, `fullName`, `role`, `joinedAt` e `isYou`. El dueño va primero. |
+| `POST` `{ email, role }` | Agrega a una persona **que ya tiene cuenta**. `role`: `ADMIN`, `MANAGER` o `EMPLOYEE`. 404 si no hay cuenta con ese correo, 409 si ya está en el equipo. |
+| `PATCH /:id` `{ role }` | Cambia el rol de un miembro. |
+| `DELETE /:id` | Quita al miembro (204). Pierde el acceso en su siguiente petición. |
+
+Reglas (`canAssignRole`): el OWNER es único e intocable; nadie cambia su propio rol ni se quita a sí mismo; nadie da un rol superior al suyo ni toca a quien tiene su mismo rol o uno mayor (un ADMIN no toca a otro ADMIN). Rompen la regla con 403. Un miembro de otro negocio responde 404.
+
 ## Permisos
 
 Una ruta protegida con `@RequirePermission` responde **403 "No tienes permiso para hacer esto"** si el rol de la persona en el negocio activo no tiene el permiso. La tabla de qué rol tiene cada permiso está en [ROLES.md](../ROLES.md).

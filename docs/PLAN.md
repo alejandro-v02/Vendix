@@ -34,7 +34,7 @@
 | 4 | Roles y permisos | Hecho |
 | 5 | Renovación de sesión y límite de intentos | Hecho |
 | 6 | Acceso y registro en el frontend | Hecho |
-| 7 | Gestión de usuarios del negocio y cierre | Pendiente |
+| 7 | Gestión de usuarios del negocio y cierre | Hecho |
 
 ## Reglas
 

@@ -47,3 +47,6 @@
 | 43 | Una sola pantalla de acceso con pestañas, y el negocio se elige o se crea justo después | Quien se registra no tiene negocio; sin ese paso quedaría dentro de un panel que la API rechaza |
 | 44 | El modo demostración se conserva, aparte de la sesión real | Se puede recorrer el panel con datos de ejemplo mientras los módulos comerciales no tienen API; el rol de prueba solo existe ahí |
 | 45 | Con cuenta, el rol sale de la API y no del navegador | El selector de rol es solo para probar; los permisos reales los decide siempre el backend |
+| 46 | Al equipo solo se agrega a quien ya tiene cuenta, por ahora | Las invitaciones por correo necesitan enviar correos (verificación y recuperación, pendientes en esta fase). Quien gestiona el equipo puede saber si un correo tiene cuenta: se acepta mientras solo lo pueda ver un ADMIN u OWNER |
+| 47 | Quitar a alguien borra su membresía de verdad | La fila no guarda nada más; con borrado lógico el índice único impediría volver a agregarla |
+| 48 | Nadie cambia su propio rol ni se quita a sí mismo | Evita que un ADMIN se degrade por error y deje al negocio sin nadie que gestione el equipo |
