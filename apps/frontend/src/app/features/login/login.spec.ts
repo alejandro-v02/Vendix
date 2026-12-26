@@ -1,0 +1,108 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { apiErrorInterceptor } from '../../core/api/api-error';
+import { SessionStore } from '../../core/auth/session.store';
+import { Login } from './login';
+
+const tokens = { accessToken: 'a', refreshToken: 'r', user: { id: '1', email: 'ana@ejemplo.com', fullName: 'Ana' } };
+const biz = { id: 'b1', name: 'Tienda', slug: 't', currency: 'COP', timezone: 'America/Bogota', role: 'OWNER' };
+const tick = () => new Promise((r) => setTimeout(r));
+
+describe('Login', () => {
+  let backend: HttpTestingController;
+  let root: HTMLElement;
+  let navigated: string[];
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting()],
+    });
+    navigated = [];
+    TestBed.inject(Router).navigateByUrl = (async (url: string) => { navigated.push(url); return true; }) as never;
+    backend = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(Login);
+    fixture.detectChanges();
+    root = fixture.nativeElement;
+    (root as HTMLElement & { fixture?: unknown }).fixture = fixture;
+  });
+
+  const fixture = () => (root as unknown as { fixture: { detectChanges(): void } }).fixture;
+  const type = (name: string, value: string) => {
+    const input = root.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    fixture().detectChanges();
+  };
+  const submit = async () => {
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
+    fixture().detectChanges();
+    await tick();
+  };
+
+  it('no envía nada si faltan datos y explica qué corregir', async () => {
+    await submit();
+    expect(root.textContent).toContain('Escribe tu correo');
+    expect(root.textContent).toContain('Escribe tu contraseña');
+    backend.expectNone(() => true);
+  });
+
+  it('al iniciar con un solo negocio entra al panel', async () => {
+    type('email', ' ana@ejemplo.com ');
+    type('password', 'secreta123');
+    await submit();
+    const login = backend.expectOne('/api/auth/login');
+    expect(login.request.body).toEqual({ email: 'ana@ejemplo.com', password: 'secreta123' });
+    login.flush(tokens);
+    await tick();
+    backend.expectOne('/api/businesses').flush([biz]);
+    await tick();
+    backend.expectOne('/api/businesses/current').flush({ ...biz, permissions: [] });
+    await tick();
+    expect(navigated).toEqual(['/inicio']);
+    expect(TestBed.inject(SessionStore).signedIn()).toBe(true);
+  });
+
+  it('muestra el mensaje de la API cuando las credenciales fallan', async () => {
+    type('email', 'ana@ejemplo.com');
+    type('password', 'mala');
+    await submit();
+    backend.expectOne('/api/auth/login').flush({ message: 'Correo o contraseña incorrectos' }, { status: 401, statusText: 'x' });
+    await tick();
+    fixture().detectChanges();
+    expect(root.querySelector('.error')?.textContent).toContain('Correo o contraseña incorrectos');
+    expect(navigated).toEqual([]);
+  });
+
+  it('crear la cuenta valida 8 caracteres, registra y luego inicia sesión', async () => {
+    root.querySelectorAll<HTMLButtonElement>('.tabs button')[1].click();
+    fixture().detectChanges();
+    type('fullName', 'Ana Pérez');
+    type('email', 'ana@ejemplo.com');
+    type('password', 'corta');
+    await submit();
+    expect(root.textContent).toContain('al menos 8 caracteres');
+    backend.expectNone(() => true);
+
+    type('password', 'una-clave-larga');
+    await submit();
+    backend.expectOne('/api/auth/register').flush({});
+    await tick();
+    backend.expectOne('/api/auth/login').flush(tokens);
+    await tick();
+    backend.expectOne('/api/businesses').flush([]);
+    await tick();
+    fixture().detectChanges();
+    expect(root.textContent).toContain('Crea tu primer negocio');
+  });
+
+  it('el modo demostración entra sin cuenta', () => {
+    root.querySelector<HTMLButtonElement>('.ghost')!.click();
+    expect(TestBed.inject(SessionStore).demo()).toBe(true);
+    expect(navigated).toEqual(['/inicio']);
+  });
+});
