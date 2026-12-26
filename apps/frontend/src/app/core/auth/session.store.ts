@@ -15,6 +15,7 @@ export interface SessionTokens {
 
 const STORAGE_KEY = 'vendix.session';
 const BUSINESS_KEY = 'vendix.business';
+const DEMO_KEY = 'vendix.demo';
 
 interface Stored {
   refreshToken: string;
@@ -36,6 +37,10 @@ export class SessionStore {
   readonly accessToken = computed(() => this.tokens().access);
   readonly refreshToken = computed(() => this.tokens().refresh);
   readonly signedIn = computed(() => this.tokens().refresh !== null);
+  /** Modo demostración: se recorre el panel con datos de ejemplo, sin cuenta ni API. */
+  readonly demo = signal(false);
+  /** Se puede entrar al panel con una cuenta o en modo demostración. */
+  readonly canEnter = computed(() => this.signedIn() || this.demo());
 
   constructor() {
     this.restore();
@@ -45,6 +50,11 @@ export class SessionStore {
     this.tokens.set({ access: accessToken, refresh: refreshToken });
     this.user.set(user);
     this.write(STORAGE_KEY, JSON.stringify({ refreshToken, user } satisfies Stored));
+  }
+
+  enterDemo(): void {
+    this.demo.set(true);
+    this.write(DEMO_KEY, '1');
   }
 
   selectBusiness(id: string | null): void {
@@ -57,12 +67,15 @@ export class SessionStore {
     this.tokens.set({ access: null, refresh: null });
     this.user.set(null);
     this.businessId.set(null);
+    this.demo.set(false);
+    this.remove(DEMO_KEY);
     this.remove(STORAGE_KEY);
     this.remove(BUSINESS_KEY);
   }
 
   private restore(): void {
     try {
+      this.demo.set(localStorage.getItem(DEMO_KEY) === '1');
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const stored = JSON.parse(raw) as Partial<Stored>;

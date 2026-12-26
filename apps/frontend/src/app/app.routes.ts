@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth/auth.guard';
 import { moduleGuard } from './core/access/module.guard';
 import { Shell } from './layouts/shell/shell';
 
@@ -71,6 +72,6 @@ export const pages: Routes = modules.map((page) => ({ ...page, canActivate: [mod
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
-  { path: 'acceso', title: 'Iniciar sesión', loadComponent: () => import('./features/login/login').then((m) => m.Login) },
-  { path: '', component: Shell, children: pages },
+  { path: 'acceso', title: 'Iniciar sesión', canActivate: [guestGuard], loadComponent: () => import('./features/login/login').then((m) => m.Login) },
+  { path: '', component: Shell, canActivate: [authGuard], children: pages },
 ];
