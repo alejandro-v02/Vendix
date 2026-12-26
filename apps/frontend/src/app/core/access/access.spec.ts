@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '../navigation/nav-items';
 import { ROLES, ROLE_PERMISSIONS, can } from './access';
 import { Access } from './access.service';
+import { SessionStore } from '../auth/session.store';
 import { moduleGuard } from './module.guard';
 
 @Component({ template: '' })
@@ -31,6 +32,7 @@ describe('permisos por rol', () => {
 describe('Access', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('vendix.demo', '1');
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -88,5 +90,24 @@ describe('Access', () => {
     access.setRole('EMPLOYEE');
     await new Promise((r) => setTimeout(r, 0));
     expect(router.url).toBe('/inicio');
+  });
+
+  it('con una cuenta real el selector de prueba no cambia el rol', () => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const access = TestBed.inject(Access);
+    expect(TestBed.inject(SessionStore).demo()).toBe(false);
+    access.useBusinessRole('EMPLOYEE');
+    access.setRole('OWNER');
+    expect(access.role()).toBe('EMPLOYEE');
+    expect(access.canSwitchRole()).toBe(false);
+  });
+
+  it('al cerrar sesión el rol vuelve al de partida', () => {
+    const access = TestBed.inject(Access);
+    access.useBusinessRole('MANAGER');
+    access.reset();
+    expect(access.role()).toBe('OWNER');
   });
 });
