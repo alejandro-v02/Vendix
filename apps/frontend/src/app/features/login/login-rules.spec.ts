@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emailError, nameError, passwordError } from './login-rules';
+import { emailError, nameError, passwordError, passwordStrength } from './login-rules';
 
 describe('reglas del acceso', () => {
   it('pide un correo y rechaza los mal escritos', () => {
@@ -23,5 +23,23 @@ describe('reglas del acceso', () => {
     expect(nameError(' a ', 'El nombre', 120)).toContain('al menos 2');
     expect(nameError('x'.repeat(121), 'El nombre', 120)).toContain('120');
     expect(nameError('Ana', 'El nombre', 120)).toBeNull();
+  });
+});
+
+describe('medidor de contraseña', () => {
+  it('una contraseña corta es débil aunque tenga de todo', () => {
+    expect(passwordStrength('Ab1!').score).toBe(1);
+  });
+
+  it('sube con el largo, la mezcla y los símbolos', () => {
+    expect(passwordStrength('abcdefgh').score).toBe(1);
+    expect(passwordStrength('Abcdefg1').score).toBe(2);
+    expect(passwordStrength('Abcdefghijk1').score).toBe(3);
+    expect(passwordStrength('Abcdefghijk1!').score).toBe(4);
+    expect(passwordStrength('Abcdefghijk1!').label).toBe('Fuerte');
+  });
+
+  it('vacía no suma nada', () => {
+    expect(passwordStrength('').score).toBe(0);
   });
 });
