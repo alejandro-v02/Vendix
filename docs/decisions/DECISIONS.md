@@ -44,3 +44,6 @@
 | 40 | Cerrar sesión responde 204 aunque el token no exista | No revela qué tokens existen y se puede reintentar sin miedo |
 | 41 | El límite de inicio de sesión cuenta por IP y correo, y hay otro solo por IP | Bloquear solo por correo dejaría a cualquiera bloquear la cuenta ajena; solo por IP no frenaría a quien repite una cuenta desde varias |
 | 42 | Los contadores del límite viven en memoria | Una sola instancia por ahora; con varias hará falta un almacén compartido (Redis) |
+| 43 | Una sola pantalla de acceso con pestañas, y el negocio se elige o se crea justo después | Quien se registra no tiene negocio; sin ese paso quedaría dentro de un panel que la API rechaza |
+| 44 | El modo demostración se conserva, aparte de la sesión real | Se puede recorrer el panel con datos de ejemplo mientras los módulos comerciales no tienen API; el rol de prueba solo existe ahí |
+| 45 | Con cuenta, el rol sale de la API y no del navegador | El selector de rol es solo para probar; los permisos reales los decide siempre el backend |

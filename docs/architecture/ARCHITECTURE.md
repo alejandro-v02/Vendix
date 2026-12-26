@@ -48,7 +48,14 @@ Estructura objetivo:
 - `core/auth/session.store.ts`: el estado de la sesión. El token de acceso (15 minutos) vive **solo en memoria**; el de renovación y el usuario se guardan en el navegador para no pedir iniciar sesión cada vez. El negocio activo también.
 - `core/auth/auth.api.ts`: iniciar sesión, registrar, renovar y cerrar sesión. Cerrar sesión borra la sesión local primero, así que funciona aunque la API no responda. Las llamadas de acceso van marcadas como públicas: no llevan token ni se reintentan.
 - `core/auth/auth.interceptor.ts`: a toda petición a la API le agrega `Authorization` y `X-Business-Id`. Ante un 401 renueva la sesión y repite la petición **una** vez; si fallan varias a la vez comparten una sola renovación. Tras recargar la página, renueva antes de la primera petición. Si la API rechaza la renovación, cierra la sesión local y lleva a `/acceso`; un corte de red no cierra nada.
-- Los tokens guardados en el navegador están expuestos a un ataque XSS: por eso el de acceso no se guarda y el de renovación rota en cada uso (ver decisiones 35 a 39). La pantalla de acceso se conecta a esta capa en la Semana 2, día 6.
+- Los tokens guardados en el navegador están expuestos a un ataque XSS: por eso el de acceso no se guarda y el de renovación rota en cada uso (ver decisiones 35 a 39). 
+
+### Acceso y negocio activo
+
+- `features/login`: una sola pantalla con `Iniciar sesión` y `Crear cuenta`, y después `crear el primer negocio` o `elegir` uno si la persona tiene varios. Las reglas (correo válido, contraseña de 8 a 128 al crear la cuenta, nombres de 2 o más caracteres) repiten las del backend para avisar antes de enviar; los errores de la API se muestran tal cual. Al registrarse inicia sesión sola.
+- `core/auth/auth.guard.ts`: `authGuard` (el panel exige sesión o modo demostración), `workspaceGuard` (con cuenta, recupera el negocio activo al recargar; si falta elegirlo o la API no responde, vuelve a `/acceso`) y `guestGuard` (quien ya está dentro no vuelve a `/acceso`).
+- `core/auth/workspace.ts`: lista los negocios, elige el último usado o el único que existe, trae el rol y los permisos de `GET /businesses/current` y se los pasa a `Access`. Con cuenta manda el rol real; el selector «Ver el panel como» solo existe en **modo demostración** («Probar con datos de ejemplo»), que sigue usando los datos simulados.
+- El menú de la cuenta muestra a la persona y el negocio activos, permite cambiar de negocio (si tiene más de uno) y cierra la sesión.
 
 ## Multiempresa
 
