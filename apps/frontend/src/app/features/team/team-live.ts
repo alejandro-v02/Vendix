@@ -74,7 +74,7 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
     .avatar { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(135deg, #2f6bff, #8a4dff); color: #fff; font: 800 17px Inter, system-ui, sans-serif; }
     .who { display: flex; flex: 1; flex-direction: column; min-width: 0; }
     .who strong, .who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .who em { color: var(--vx-muted); font-style: normal; font-weight: 400; }
+    .who em { margin-left: 4px; color: var(--vx-muted); font-style: normal; font-weight: 400; }
     small { color: var(--vx-muted); }
     select { min-height: 36px; padding: 0 10px; border: 1px solid var(--vx-border); border-radius: 10px; background: var(--vx-hover); color: var(--vx-text); font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
     .remove { min-height: 36px; padding: 0 12px; border: 1px solid var(--vx-border); border-radius: 10px; background: transparent; color: var(--vx-text); font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; transition: border-color 0.3s ease, color 0.3s ease; }
