@@ -40,3 +40,37 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...valid, DB_PORT: 'abc' })).toThrow('DB_PORT');
   });
 });
+
+describe('variables de correo', () => {
+  const base = {
+    DB_USER: 'u',
+    DB_PASSWORD: 'p',
+    DB_NAME: 'n',
+    JWT_SECRET: 'x'.repeat(32),
+  };
+
+  it('son opcionales', () => {
+    expect(() => validateEnv(base)).not.toThrow();
+  });
+
+  it('aceptan una configuración completa', () => {
+    expect(() =>
+      validateEnv({
+        ...base,
+        SMTP_HOST: 'smtp.ejemplo.com',
+        SMTP_PORT: '587',
+        SMTP_SECURE: 'false',
+        MAIL_FROM: 'Vendix <a@b.co>',
+      }),
+    ).not.toThrow();
+  });
+
+  it('rechazan un puerto o un SMTP_SECURE inválidos sin mostrar valores', () => {
+    expect(() => validateEnv({ ...base, SMTP_PORT: '99999' })).toThrow(
+      'SMTP_PORT',
+    );
+    expect(() => validateEnv({ ...base, SMTP_SECURE: 'si' })).toThrow(
+      'SMTP_SECURE',
+    );
+  });
+});

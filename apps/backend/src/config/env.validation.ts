@@ -89,6 +89,36 @@ export class EnvironmentVariables {
   @Min(1)
   RATE_LIMIT_REGISTER?: number;
 
+  /** Servidor de correo. Sin `SMTP_HOST` los correos solo se registran en el log. */
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  SMTP_HOST?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  SMTP_PORT?: number;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  SMTP_SECURE?: string;
+
+  @IsOptional()
+  @IsString()
+  SMTP_USER?: string;
+
+  @IsOptional()
+  @IsString()
+  SMTP_PASSWORD?: string;
+
+  /** Remitente de los correos, por ejemplo `Vendix <no-responder@tudominio.com>`. */
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  MAIL_FROM?: string;
+
   /** Cuántos proxies hay delante de la API (0 si ninguno); así se lee la IP real. */
   @IsOptional()
   @IsInt()
