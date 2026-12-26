@@ -41,3 +41,16 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
 export function can(role: Role, permission: Permission): boolean {
   return ROLE_PERMISSIONS[role].includes(permission);
 }
+
+/** Mayor número, más autoridad. */
+const RANK: Readonly<Record<Role, number>> = { EMPLOYEE: 1, MANAGER: 2, ADMIN: 3, OWNER: 4 };
+
+/** Roles que se pueden dar a un miembro: el dueño es único y no se asigna. */
+export const ASSIGNABLE_ROLES: readonly Role[] = ['ADMIN', 'MANAGER', 'EMPLOYEE'];
+
+/** Igual que en el backend: decide qué botones mostrar; la API vuelve a validar siempre. */
+export function canAssignRole(actor: Role, current: Role, next: Role): boolean {
+  if (!can(actor, 'team.manage')) return false;
+  if (current === 'OWNER' || next === 'OWNER') return false;
+  return RANK[next] <= RANK[actor] && RANK[current] < RANK[actor];
+}

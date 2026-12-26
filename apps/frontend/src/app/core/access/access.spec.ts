@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '../navigation/nav-items';
-import { ROLES, ROLE_PERMISSIONS, can } from './access';
+import { ROLES, ROLE_PERMISSIONS, can, canAssignRole } from './access';
 import { Access } from './access.service';
 import { SessionStore } from '../auth/session.store';
 import { moduleGuard } from './module.guard';
@@ -109,5 +109,23 @@ describe('Access', () => {
     access.useBusinessRole('MANAGER');
     access.reset();
     expect(access.role()).toBe('OWNER');
+  });
+});
+
+describe('canAssignRole', () => {
+  it('el dueño reparte cualquier rol salvo el suyo', () => {
+    expect(canAssignRole('OWNER', 'EMPLOYEE', 'ADMIN')).toBe(true);
+    expect(canAssignRole('OWNER', 'ADMIN', 'OWNER')).toBe(false);
+  });
+
+  it('el administrador no toca al dueño ni a otro administrador', () => {
+    expect(canAssignRole('ADMIN', 'OWNER', 'EMPLOYEE')).toBe(false);
+    expect(canAssignRole('ADMIN', 'ADMIN', 'EMPLOYEE')).toBe(false);
+    expect(canAssignRole('ADMIN', 'MANAGER', 'ADMIN')).toBe(true);
+  });
+
+  it('gerente y empleado no gestionan el equipo', () => {
+    expect(canAssignRole('MANAGER', 'EMPLOYEE', 'EMPLOYEE')).toBe(false);
+    expect(canAssignRole('EMPLOYEE', 'EMPLOYEE', 'EMPLOYEE')).toBe(false);
   });
 });
