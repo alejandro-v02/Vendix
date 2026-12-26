@@ -5,12 +5,17 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
 import { FormModal } from '../../shared/form-modal/form-modal';
 import { INVITE_FORM } from '../../shared/form-modal/forms';
 import { DemoStore } from '../../core/data/demo-store';
+import { SessionStore } from '../../core/auth/session.store';
+import { TeamLive } from './team-live';
 
-/** Equipo: lista de miembros a la izquierda y sus permisos a la derecha. Datos simulados. */
+/** Equipo. Con cuenta muestra al equipo real del negocio; en modo demostración, datos de ejemplo. */
 @Component({
   selector: 'app-team',
-  imports: [FormModal, Card, StatusPill],
+  imports: [FormModal, Card, StatusPill, TeamLive],
   template: `
+    @if (!demo()) {
+      <app-team-live />
+    } @else {
     <header class="vx-intro">
       <h2>Equipo y permisos</h2>
       <app-status-pill>Datos de ejemplo</app-status-pill>
@@ -40,6 +45,7 @@ import { DemoStore } from '../../core/data/demo-store';
       </app-card>
     </div>
     <app-form-modal [(open)]="form" [spec]="spec" (submitted)="invite($event.values)" />
+    }
   `,
   styles: `
     .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
@@ -70,6 +76,7 @@ import { DemoStore } from '../../core/data/demo-store';
 })
 export class Team {
   private readonly store = inject(DemoStore);
+  protected readonly demo = inject(SessionStore).demo;
   protected readonly form = signal(false);
   protected readonly spec = INVITE_FORM;
   protected readonly members = this.store.team;

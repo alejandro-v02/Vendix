@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ROLE_LABELS } from '../../core/access/access';
 import { ApiError } from '../../core/api/api-error';
 import { AuthApi } from '../../core/auth/auth.api';
 import { BusinessSummary } from '../../core/auth/business.api';
@@ -144,7 +145,7 @@ export class Login {
   }
 
   protected roleLabel(b: BusinessSummary): string {
-    return { OWNER: 'Dueño', ADMIN: 'Administrador', MANAGER: 'Encargado', EMPLOYEE: 'Empleado' }[b.role] ?? b.role;
+    return ROLE_LABELS[b.role] ?? b.role;
   }
 
   protected async submitAuth(): Promise<void> {
