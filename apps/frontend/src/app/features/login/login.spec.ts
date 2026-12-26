@@ -10,6 +10,10 @@ import { Login } from './login';
 const tokens = { accessToken: 'a', refreshToken: 'r', user: { id: '1', email: 'ana@ejemplo.com', fullName: 'Ana' } };
 const biz = { id: 'b1', name: 'Tienda', slug: 't', currency: 'COP', timezone: 'America/Bogota', role: 'OWNER' };
 const tick = () => new Promise((r) => setTimeout(r));
+/** Espera a que ocurra algo asíncrono, como la salida animada de la tarjeta. */
+const until = async (done: () => boolean) => {
+  for (let i = 0; i < 100 && !done(); i++) await new Promise((r) => setTimeout(r, 20));
+};
 
 describe('Login', () => {
   let backend: HttpTestingController;
@@ -62,7 +66,7 @@ describe('Login', () => {
     backend.expectOne('/api/businesses').flush([biz]);
     await tick();
     backend.expectOne('/api/businesses/current').flush({ ...biz, permissions: [] });
-    await tick();
+    await until(() => navigated.length > 0);
     expect(navigated).toEqual(['/inicio']);
     expect(TestBed.inject(SessionStore).signedIn()).toBe(true);
   });
@@ -75,6 +79,7 @@ describe('Login', () => {
     await tick();
     fixture().detectChanges();
     expect(root.querySelector('.error')?.textContent).toContain('Correo o contraseña incorrectos');
+    expect(root.querySelector('input[name="email"]')?.getAttribute('data-shake')).toBeNull(); // los campos estaban bien
     expect(navigated).toEqual([]);
   });
 
@@ -100,9 +105,31 @@ describe('Login', () => {
     expect(root.textContent).toContain('Crea tu primer negocio');
   });
 
-  it('el modo demostración entra sin cuenta', () => {
+  it('al fallar la validación los campos malos tiemblan y se alterna para poder repetirlo', async () => {
+    await submit();
+    const shake = () => root.querySelector('input[name="email"]')!.getAttribute('data-shake');
+    const first = shake();
+    expect(first).not.toBeNull();
+    await submit();
+    expect(shake()).not.toBe(first);
+  });
+
+  it('mostrar la contraseña y el medidor al crear la cuenta', () => {
+    const pass = () => root.querySelector<HTMLInputElement>('input[name="password"]')!;
+    expect(pass().type).toBe('password');
+    root.querySelector<HTMLButtonElement>('.peek')!.click();
+    fixture().detectChanges();
+    expect(pass().type).toBe('text');
+    root.querySelectorAll<HTMLButtonElement>('.tabs button')[1].click();
+    type('password', 'Abcdefghijk1!');
+    expect(root.querySelector('.meter')?.classList.contains('open')).toBe(true);
+    expect(root.querySelector('.meter small')?.textContent).toContain('Fuerte');
+  });
+
+  it('el modo demostración entra sin cuenta', async () => {
     root.querySelector<HTMLButtonElement>('.ghost')!.click();
     expect(TestBed.inject(SessionStore).demo()).toBe(true);
+    await until(() => navigated.length > 0);
     expect(navigated).toEqual(['/inicio']);
   });
 });
