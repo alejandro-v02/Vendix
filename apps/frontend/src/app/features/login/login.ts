@@ -76,8 +76,8 @@ type Mode = 'login' | 'register';
   `,
   styles: `
     .theme { position: fixed; top: 16px; right: 16px; }
-    main { display: grid; place-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box; }
-    .card { display: flex; flex-direction: column; gap: 14px; width: min(400px, 100%); box-sizing: border-box; padding: 30px 28px; animation: vx-in 0.6s cubic-bezier(0.22, 0.8, 0.2, 1) backwards; }
+    main { display: grid; place-items: center; align-content: center; min-height: 100vh; padding: 16px; box-sizing: border-box; }
+    .card { height: fit-content; display: flex; flex-direction: column; gap: 14px; width: min(400px, 100%); box-sizing: border-box; padding: 30px 28px; animation: vx-in 0.6s cubic-bezier(0.22, 0.8, 0.2, 1) backwards; }
     form { display: flex; flex-direction: column; gap: 14px; }
     h1 { margin: 0; text-align: center; background: linear-gradient(90deg, var(--vx-primary), var(--vx-good)); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 34px; }
     .lead { margin: 0; color: var(--vx-muted); text-align: center; }
