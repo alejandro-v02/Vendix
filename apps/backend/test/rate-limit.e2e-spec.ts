@@ -11,6 +11,7 @@ const LIMIT_VARS = [
   'RATE_LIMIT_LOGIN',
   'RATE_LIMIT_LOGIN_IP',
   'RATE_LIMIT_REGISTER',
+  'RATE_LIMIT_FORGOT',
 ] as const;
 
 describe('Límite de intentos (e2e)', () => {
@@ -102,6 +103,20 @@ describe('Límite de intentos (e2e)', () => {
     await register(3).expect(429);
     // el inicio de sesión tiene su propio contador
     await login(app, `reg-1-${stamp}@ejemplo.com`, password).expect(200);
+  });
+
+  it('limita los enlaces de restablecimiento por correo, sin avisar si la cuenta existe', async () => {
+    const app = await appWith({ RATE_LIMIT_FORGOT: 2 });
+    const ask = (email: string) =>
+      request(app.getHttpServer())
+        .post('/api/auth/forgot-password')
+        .send({ email });
+    const email = `olvido-${stamp}@ejemplo.com`;
+    await ask(email).expect(202);
+    await ask(email).expect(202);
+    const blocked = await ask(` ${email.toUpperCase()} `).expect(429);
+    expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
+    await ask(`otro-${stamp}@ejemplo.com`).expect(202);
   });
 
   it('el límite general corta una avalancha, pero no la comprobación de salud', async () => {
