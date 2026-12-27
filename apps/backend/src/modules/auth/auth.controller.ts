@@ -9,6 +9,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiAcceptedResponse,
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -22,6 +24,8 @@ import {
 import { AuthGuard, CurrentUserId } from './auth.guard';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
+import { PasswordResetService } from './password-reset.service';
 import { RefreshDto } from './dto/refresh.dto';
 import { RegisterDto } from './dto/register.dto';
 import { PublicUserResponse, SessionResponse } from './dto/session.response';
@@ -32,7 +36,10 @@ const TOO_MANY =
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly passwordReset: PasswordResetService,
+  ) {}
 
   @Post('register')
   @ApiOperation({ summary: 'Crear una cuenta' })
@@ -85,6 +92,39 @@ export class AuthController {
   @ApiBearerAuth()
   logoutAll(@CurrentUserId() userId: string) {
     return this.auth.logoutAll(userId);
+  }
+
+  /** Responde igual exista o no la cuenta, para no revelar qué correos están registrados. */
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Pedir el enlace para restablecer la contraseña' })
+  @ApiAcceptedResponse({
+    description:
+      'Siempre, exista o no la cuenta. Si existe, llega un correo con un enlace que vale 60 minutos.',
+  })
+  @ApiTooManyRequestsResponse({ description: TOO_MANY })
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    this.passwordReset.requestReset(dto.email);
+    return {
+      message:
+        'Si hay una cuenta con ese correo, te enviamos un enlace para restablecer la contraseña.',
+    };
+  }
+
+  /** Cambia la contraseña con el token del correo y cierra todas las sesiones. */
+  @Post('reset-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Elegir una contraseña nueva con el enlace del correo',
+  })
+  @ApiNoContentResponse({
+    description: 'Contraseña cambiada; hay que iniciar sesión',
+  })
+  @ApiBadRequestResponse({
+    description: 'El enlace no es válido, venció o ya se usó',
+  })
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.passwordReset.reset(dto.token, dto.password);
   }
 
   @Get('me')

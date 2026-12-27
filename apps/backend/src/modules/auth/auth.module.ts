@@ -5,12 +5,15 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../users/user.entity';
 import { PasswordResetToken } from './password-reset-token.entity';
 import { RefreshToken } from './refresh-token.entity';
+import { MailModule } from '../mail/mail.module';
+import { PasswordResetService } from './password-reset.service';
 import { SessionsService } from './sessions.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 
 @Module({
   imports: [
+    MailModule,
     TypeOrmModule.forFeature([User, RefreshToken, PasswordResetToken]),
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -26,7 +29,7 @@ import { AuthService } from './auth.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, SessionsService],
+  providers: [AuthService, SessionsService, PasswordResetService],
   // Los demás módulos validan el token con el mismo JwtService.
   exports: [JwtModule],
 })

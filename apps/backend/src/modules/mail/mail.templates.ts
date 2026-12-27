@@ -33,3 +33,20 @@ export function passwordResetEmail(
       `</div>`,
   };
 }
+
+/** Aviso de que la contraseña cambió, para que quien no lo hizo reaccione a tiempo. */
+export function passwordChangedEmail(fullName: string): Email {
+  const name = fullName.split(' ')[0] || 'hola';
+  return {
+    subject: 'Tu contraseña de Vendix cambió',
+    text:
+      `Hola ${name},\n\nLa contraseña de tu cuenta de Vendix acaba de cambiar y se cerraron todas tus sesiones abiertas.\n\n` +
+      'Si no fuiste tú, restablécela de nuevo desde «¿Olvidaste tu contraseña?» y revisa la seguridad de tu correo.\n\n— Vendix',
+    html:
+      `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#111">` +
+      `<h2 style="margin:0 0 16px">Tu contraseña cambió</h2>` +
+      `<p>Hola ${escape(name)}, la contraseña de tu cuenta acaba de cambiar y se cerraron todas tus sesiones abiertas.</p>` +
+      `<p style="color:#555;font-size:13px">Si no fuiste tú, restablécela de nuevo desde «¿Olvidaste tu contraseña?» y revisa la seguridad de tu correo.</p>` +
+      `</div>`,
+  };
+}
