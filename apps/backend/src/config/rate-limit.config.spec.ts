@@ -7,6 +7,7 @@ describe('buildRateLimits', () => {
       login: { limit: 5, ttl: 300_000 },
       loginIp: { limit: 20, ttl: 300_000 },
       register: { limit: 5, ttl: 3_600_000 },
+      forgot: { limit: 3, ttl: 3_600_000 },
     });
   });
 

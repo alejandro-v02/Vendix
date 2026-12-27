@@ -14,6 +14,8 @@ export interface RateLimits {
   loginIp: Limit;
   /** Cuentas creadas desde una IP. */
   register: Limit;
+  /** Enlaces de restablecimiento pedidos para un mismo correo desde una misma IP. */
+  forgot: Limit;
 }
 
 const MINUTE = 60_000;
@@ -34,5 +36,6 @@ export function buildRateLimits(env: NodeJS.ProcessEnv): RateLimits {
     login: { limit: positive(env.RATE_LIMIT_LOGIN, 5), ttl: 5 * MINUTE },
     loginIp: { limit: positive(env.RATE_LIMIT_LOGIN_IP, 20), ttl: 5 * MINUTE },
     register: { limit: positive(env.RATE_LIMIT_REGISTER, 5), ttl: 60 * MINUTE },
+    forgot: { limit: positive(env.RATE_LIMIT_FORGOT, 3), ttl: 60 * MINUTE },
   };
 }

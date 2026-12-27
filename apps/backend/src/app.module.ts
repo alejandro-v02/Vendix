@@ -53,6 +53,11 @@ import { HealthController } from './modules/health/health.controller';
               ...limits.register,
               skipIf: (context) => !isAuthRoute(context, 'register'),
             },
+            {
+              name: LIMITS.forgot,
+              ...limits.forgot,
+              skipIf: (context) => !isAuthRoute(context, 'forgot-password'),
+            },
           ],
         };
       },

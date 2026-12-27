@@ -89,6 +89,11 @@ export class EnvironmentVariables {
   @Min(1)
   RATE_LIMIT_REGISTER?: number;
 
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  RATE_LIMIT_FORGOT?: number;
+
   /** Servidor de correo. Sin `SMTP_HOST` los correos solo se registran en el log. */
   @IsOptional()
   @IsString()

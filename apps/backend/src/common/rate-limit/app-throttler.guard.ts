@@ -8,6 +8,7 @@ export const LIMITS = {
   login: 'login',
   loginIp: 'login-ip',
   register: 'register',
+  forgot: 'forgot',
 } as const;
 
 /** Si la petición es un POST a esa ruta de autenticación (sin importar el prefijo). */
@@ -17,7 +18,7 @@ export function isAuthRoute(context: ExecutionContext, route: string): boolean {
 }
 
 /**
- * El límite del inicio de sesión cuenta por IP **y** correo: así quien se equivoca con su
+ * El límite del inicio de sesión (y el de pedir un restablecimiento) cuenta por IP **y** correo: así quien se equivoca con su
  * cuenta no queda bloqueado en las demás, y nadie puede bloquear la cuenta de otra persona
  * desde su propia IP. Los demás límites cuentan solo por IP.
  */
@@ -47,7 +48,7 @@ export class AppThrottlerGuard extends ThrottlerGuard {
     tracker: string,
     throttlerName: string,
   ): string {
-    if (throttlerName !== LIMITS.login) {
+    if (throttlerName !== LIMITS.login && throttlerName !== LIMITS.forgot) {
       return super.generateKey(context, tracker, throttlerName);
     }
     const body = context.switchToHttp().getRequest<Request>().body as
