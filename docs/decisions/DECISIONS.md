@@ -50,3 +50,8 @@
 | 46 | Al equipo solo se agrega a quien ya tiene cuenta, por ahora | Las invitaciones por correo necesitan enviar correos (verificación y recuperación, pendientes en esta fase). Quien gestiona el equipo puede saber si un correo tiene cuenta: se acepta mientras solo lo pueda ver un ADMIN u OWNER |
 | 47 | Quitar a alguien borra su membresía de verdad | La fila no guarda nada más; con borrado lógico el índice único impediría volver a agregarla |
 | 48 | Nadie cambia su propio rol ni se quita a sí mismo | Evita que un ADMIN se degrade por error y deje al negocio sin nadie que gestione el equipo |
+| 49 | Pedir restablecer la contraseña responde siempre 202 y no espera al correo | Ni el mensaje ni el tiempo deben revelar qué correos tienen cuenta |
+| 50 | El enlace vale 60 minutos, se gasta al usarse y pedir otro anula el anterior; entre pedidos pasa un minuto | Poca ventana para abusar de un correo filtrado y no se llena el buzón ajeno |
+| 51 | Restablecer la contraseña cierra todas las sesiones y avisa por correo | Si alguien más tenía la sesión abierta, queda fuera; y quien no lo hizo se entera |
+| 52 | Sin servidor SMTP el correo se escribe en el log (con el enlace, salvo en producción) | Se puede desarrollar y probar sin cuenta de correo; en producción nunca se registra un enlace usable |
+| 53 | El tope de estilos por componente sube de 8 a 12 kB | La pantalla de acceso y la de restablecer comparten una hoja de 9 kB con sus animaciones; partirla duplicaría reglas |

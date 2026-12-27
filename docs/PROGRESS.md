@@ -133,8 +133,15 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Probado: 65 unitarias y 61 e2e del backend (15 nuevas del equipo), 145 del frontend; recorrido real en el navegador (agregar con error de cuenta inexistente, agregar, cambiar de rol, quitar, móvil 390×800); lint y build limpios. No hay migración.
 - **Cierre de la Fase 2 de la Semana 2–3:** registro, sesión con renovación, límite de intentos, negocios, roles y equipo funcionan de punta a punta.
 
+## Semana 3, día 1
+
+- Servicio de correo (`MailService`): SMTP con `nodemailer` si hay `SMTP_HOST`; sin él, el correo se escribe en el log para poder desarrollar. Un fallo del servidor de correo nunca rompe la acción ni se muestra a la persona.
+- Recuperación de contraseña: `POST /api/auth/forgot-password` y `/reset-password`. Enlace de 60 minutos y un solo uso, que guarda solo su huella; restablecer cierra todas las sesiones y avisa por correo. Nueva tabla `password_reset_tokens` con su migración (probada al revertir). Límite de 3 pedidos por hora por correo e IP.
+- Frontend: «¿Olvidaste tu contraseña?» en el acceso (con confirmación animada) y la pantalla `/restablecer` con medidor de seguridad. El enlace se quita de la dirección al abrirlo.
+- Probado: 75 unitarias y 71 e2e del backend (10 nuevas de recuperación y una de límite), 156 del frontend; recorrido real en el navegador: pedir el enlace, abrirlo, contraseñas distintas, cambiarla, entrar con la nueva (la vieja ya no sirve) y reutilizar el enlace (se rechaza); sin scroll en 360×640.
+
 ## Pendiente para la Fase 2
 
-- Verificación de correo y recuperación de contraseña.
+- Verificación de correo al registrarse.
 - Invitaciones por correo (hoy se agrega a quien ya tiene cuenta).
 - Despliegue y backups (Fase 7).

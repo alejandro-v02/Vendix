@@ -137,6 +137,17 @@ Reglas (`canAssignRole`): el OWNER es único e intocable; nadie cambia su propio
 
 Una ruta protegida con `@RequirePermission` responde **403 "No tienes permiso para hacer esto"** si el rol de la persona en el negocio activo no tiene el permiso. La tabla de qué rol tiene cada permiso está en [ROLES.md](../ROLES.md).
 
+## Recuperar la contraseña
+
+Dos pasos, los dos públicos (sin sesión):
+
+| Ruta | Qué hace |
+|---|---|
+| `POST /api/auth/forgot-password` `{ email }` | Envía un correo con un enlace a `<FRONTEND_URL>/restablecer?token=…`. **Siempre responde 202** con el mismo mensaje, exista o no la cuenta, y sin esperar al envío: ni el texto ni el tiempo revelan qué correos están registrados. |
+| `POST /api/auth/reset-password` `{ token, password }` | Cambia la contraseña (8 a 128 caracteres). 204 si salió bien; 400 si el enlace no es válido, venció o ya se usó. |
+
+El enlace vale **60 minutos** y se gasta al usarlo. Pedir otro anula el anterior, y si ya se pidió uno hace menos de un minuto no se manda otro. Al restablecer se **cierran todas las sesiones** de la cuenta y llega un aviso de que la contraseña cambió. En la base de datos solo se guarda la huella SHA-256 del token. Sin `SMTP_HOST` el correo no se envía: se escribe en el log del servidor (con el enlace, salvo en producción).
+
 ## Límite de intentos
 
 Pasado el límite, la API responde **429** "Demasiados intentos. Espera unos minutos antes de volver a intentarlo." con el encabezado `Retry-After` (segundos de espera). Los contadores son por IP, en memoria de cada instancia.
@@ -145,10 +156,11 @@ Pasado el límite, la API responde **429** "Demasiados intentos. Espera unos min
 |---|---|---|
 | Inicio de sesión de un mismo correo | 5 cada 5 minutos | IP **y** correo (mayúsculas y espacios no cuentan) |
 | Inicio de sesión desde una IP, con cualquier correo | 20 cada 5 minutos | IP |
+| Pedir un enlace de restablecimiento para un mismo correo | 3 cada hora | IP **y** correo |
 | Cuentas nuevas | 5 cada hora | IP |
 | Toda la API | 120 por minuto | IP |
 
-`GET /api/health` no gasta el límite general, para no estorbar a los monitores. Contar el correo junto con la IP evita que alguien bloquee la cuenta de otra persona desde su propia conexión. Las cantidades se ajustan con `RATE_LIMIT_GENERAL`, `RATE_LIMIT_LOGIN`, `RATE_LIMIT_LOGIN_IP` y `RATE_LIMIT_REGISTER`; detrás de un proxy hay que indicar `TRUST_PROXY` para leer la IP real.
+`GET /api/health` no gasta el límite general, para no estorbar a los monitores. Contar el correo junto con la IP evita que alguien bloquee la cuenta de otra persona desde su propia conexión. Las cantidades se ajustan con `RATE_LIMIT_GENERAL`, `RATE_LIMIT_LOGIN`, `RATE_LIMIT_LOGIN_IP`, `RATE_LIMIT_REGISTER` y `RATE_LIMIT_FORGOT`; detrás de un proxy hay que indicar `TRUST_PROXY` para leer la IP real.
 
 ## CORS
 
