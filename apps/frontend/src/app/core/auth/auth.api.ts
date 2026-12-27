@@ -36,6 +36,16 @@ export class AuthApi {
     return this.http.post(`${this.apiUrl}/auth/register`, { email, password, fullName }, { context: PUBLIC() });
   }
 
+  /** Pide el correo con el enlace para elegir otra contraseña. Responde igual exista o no la cuenta. */
+  forgotPassword(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/forgot-password`, { email }, { context: PUBLIC() });
+  }
+
+  /** Cambia la contraseña con el token del enlace; la API cierra todas las sesiones. */
+  resetPassword(token: string, password: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/reset-password`, { token, password }, { context: PUBLIC() });
+  }
+
   /** Cambia el token de renovación por tokens nuevos y devuelve el de acceso. */
   renew(): Observable<string> {
     const refreshToken = this.session.refreshToken();

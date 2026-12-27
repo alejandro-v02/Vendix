@@ -25,6 +25,19 @@ describe('AuthApi', () => {
     store = TestBed.inject(SessionStore);
   });
 
+  it('pedir el restablecimiento y elegir la contraseña nueva son llamadas públicas', () => {
+    api.forgotPassword('ana@ejemplo.com').subscribe();
+    const forgot = backend.expectOne('/api/auth/forgot-password');
+    expect(forgot.request.body).toEqual({ email: 'ana@ejemplo.com' });
+    forgot.flush({ message: 'ok' });
+
+    api.resetPassword('tok-1234567890123456789', 'Clave-nueva-2').subscribe();
+    const reset = backend.expectOne('/api/auth/reset-password');
+    expect(reset.request.body).toEqual({ token: 'tok-1234567890123456789', password: 'Clave-nueva-2' });
+    reset.flush(null, { status: 204, statusText: 'No Content' });
+    expect(store.signedIn()).toBe(false);
+  });
+
   it('iniciar sesión guarda los tokens', () => {
     api.login('ana@ejemplo.com', 'Clave-segura-1').subscribe();
     const req = backend.expectOne('/api/auth/login');
