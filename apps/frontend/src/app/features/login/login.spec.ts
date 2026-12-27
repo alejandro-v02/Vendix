@@ -126,6 +126,27 @@ describe('Login', () => {
     expect(root.querySelector('.meter small')?.textContent).toContain('Fuerte');
   });
 
+  it('«¿Olvidaste tu contraseña?» pide el correo, lo valida y confirma el envío', async () => {
+    root.querySelector<HTMLButtonElement>('.forgot')!.click();
+    fixture().detectChanges();
+    await tick();
+    fixture().detectChanges();
+    expect(root.textContent).toContain('enlace para elegir una contraseña nueva');
+    await submit();
+    expect(root.textContent).toContain('Escribe tu correo');
+    backend.expectNone(() => true);
+
+    type('email', 'ana@ejemplo.com');
+    await submit();
+    const req = backend.expectOne('/api/auth/forgot-password');
+    expect(req.request.body).toEqual({ email: 'ana@ejemplo.com' });
+    req.flush({ message: 'ok' });
+    await tick();
+    fixture().detectChanges();
+    expect(root.textContent).toContain('Revisa tu correo');
+    expect(root.textContent).toContain('ana@ejemplo.com');
+  });
+
   it('el modo demostración entra sin cuenta', async () => {
     root.querySelector<HTMLButtonElement>('.ghost')!.click();
     expect(TestBed.inject(SessionStore).demo()).toBe(true);

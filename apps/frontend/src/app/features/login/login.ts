@@ -13,7 +13,7 @@ import { emailError, nameError, passwordError, passwordStrength } from './login-
 /** Lo que dura la salida de la tarjeta antes de abrir el panel. */
 const EXIT_MS = 320;
 
-type Step = 'auth' | 'create' | 'choose';
+type Step = 'auth' | 'create' | 'choose' | 'forgot';
 type Mode = 'login' | 'register';
 
 /** Acceso: iniciar sesión o crear la cuenta, y después elegir o crear el negocio con el que se trabaja. */
@@ -54,6 +54,7 @@ type Mode = 'login' | 'register';
                   </span>
                   @if (shown('password'); as msg) { <em role="alert">{{ msg }}</em> }
                 </label>
+                <button type="button" class="forgot" [class.open]="mode() === 'login'" [attr.tabindex]="mode() === 'login' ? 0 : -1" (click)="openForgot()">¿Olvidaste tu contraseña?</button>
                 <div class="meter" [class.open]="mode() === 'register' && password().length > 0" aria-live="polite">
                   <div>
                     <span class="bar"><i [style.width.%]="strength().score * 25" [attr.data-level]="strength().score"></i></span>
@@ -67,6 +68,33 @@ type Mode = 'login' | 'register';
                 </button>
               </form>
               <button type="button" class="ghost" [disabled]="busy()" (click)="enterDemo()">Probar con datos de ejemplo</button>
+            </div>
+          }
+          @case ('forgot') {
+            <div class="step" animate.leave="step-out">
+              @if (forgotSent()) {
+                <div class="done" role="status">
+                  <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                  <strong>Revisa tu correo</strong>
+                  <p class="lead">Si hay una cuenta con <b>{{ email().trim() }}</b>, te enviamos un enlace para elegir una contraseña nueva. Vale 60 minutos.</p>
+                  <small>¿No llega? Mira en spam o vuelve a pedirlo en un minuto.</small>
+                </div>
+                <button type="button" class="main" (click)="backToLogin()"><span>Volver a iniciar sesión</span></button>
+              } @else {
+                <p class="lead">Te enviaremos un enlace para elegir una contraseña nueva</p>
+                <form novalidate (submit)="$event.preventDefault(); submitForgot()">
+                  <label>Correo de tu cuenta
+                    <input name="email" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" [value]="email()" (input)="email.set($any($event.target).value)" [attr.aria-invalid]="shown('email') ? true : null" [attr.data-shake]="shake('email')" />
+                    @if (shown('email'); as msg) { <em role="alert">{{ msg }}</em> }
+                  </label>
+                  @if (failure()) { <p class="error" role="alert">{{ failure() }}</p> }
+                  <button type="submit" class="main" [disabled]="busy()">
+                    @if (busy()) { <span class="spin" aria-hidden="true"></span> }
+                    <span>{{ busy() ? 'Enviando…' : 'Enviar enlace' }}</span>
+                  </button>
+                </form>
+                <button type="button" class="ghost" [disabled]="busy()" (click)="backToLogin()">Volver</button>
+              }
             </div>
           }
           @case ('create') {
@@ -119,6 +147,7 @@ export class Login {
   protected readonly busy = signal(false);
   protected readonly failure = signal<string | null>(null);
   private readonly submitted = signal(false);
+  protected readonly forgotSent = signal(false);
   protected readonly leaving = signal(false);
   private readonly card = viewChild<ElementRef<HTMLElement>>('card');
   private readonly injector = inject(Injector);
@@ -175,6 +204,32 @@ export class Login {
       await firstValueFrom(this.auth.login(email, this.password()));
       this.password.set('');
       await this.afterSignIn(await this.workspace.load());
+    });
+  }
+
+  protected openForgot(): void {
+    this.submitted.set(false);
+    this.failure.set(null);
+    this.forgotSent.set(false);
+    this.goTo('forgot');
+  }
+
+  protected backToLogin(): void {
+    this.submitted.set(false);
+    this.failure.set(null);
+    this.goTo('auth');
+  }
+
+  protected async submitForgot(): Promise<void> {
+    this.submitted.set(true);
+    if (this.errors()['email']) {
+      this.attempts.update((n) => n + 1);
+      return;
+    }
+    await this.run(async () => {
+      await firstValueFrom(this.auth.forgotPassword(this.email().trim()));
+      this.submitted.set(false);
+      this.forgotSent.set(true);
     });
   }
 
