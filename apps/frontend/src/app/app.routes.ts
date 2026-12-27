@@ -73,5 +73,6 @@ export const pages: Routes = modules.map((page) => ({ ...page, canActivate: [mod
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: 'acceso', title: 'Iniciar sesión', canActivate: [guestGuard], loadComponent: () => import('./features/login/login').then((m) => m.Login) },
+  { path: 'restablecer', title: 'Nueva contraseña', loadComponent: () => import('./features/reset-password/reset-password').then((m) => m.ResetPassword) },
   { path: '', component: Shell, canActivate: [authGuard, workspaceGuard], children: pages },
 ];
