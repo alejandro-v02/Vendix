@@ -120,7 +120,7 @@ export class ResetPassword {
       this.done.set(true);
     } catch (error) {
       this.attempts.update((n) => n + 1);
-      this.linkProblem.set(error instanceof ApiError && error.status === 400 && !error.details.some((d) => /contraseña/i.test(d)));
+      this.linkProblem.set(error instanceof ApiError && error.status === 400 && /enlace/i.test(error.message));
       this.failure.set(error instanceof ApiError ? error.message : 'No pudimos cambiar la contraseña. Inténtalo de nuevo.');
     } finally {
       this.busy.set(false);
