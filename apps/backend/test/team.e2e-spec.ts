@@ -130,15 +130,14 @@ describe('Equipo del negocio (e2e)', () => {
   });
 
   describe('agregar', () => {
-    it('una cuenta que no existe se explica', async () => {
+    it('una cuenta que no existe recibe una invitación (202), no un miembro', async () => {
       const res = await api()
         .post('/api/businesses/current/members')
         .set(as('owner'))
         .send({ email: `nadie-${stamp}@ejemplo.com`, role: 'EMPLOYEE' })
-        .expect(404);
-      expect((res.body as { message: string }).message).toContain(
-        'cree su cuenta',
-      );
+        .expect(202);
+      expect(res.body).toMatchObject({ invitation: true, role: 'EMPLOYEE' });
+      expect(await members('owner')).toHaveLength(4);
     });
 
     it('no repite a quien ya está', async () => {
