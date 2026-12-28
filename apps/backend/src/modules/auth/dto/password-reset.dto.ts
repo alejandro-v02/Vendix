@@ -23,3 +23,10 @@ export class ResetPasswordDto {
   })
   password!: string;
 }
+
+export class VerifyEmailDto {
+  @ApiProperty({ description: 'El token que viene en el enlace del correo' })
+  @IsString({ message: 'El enlace no es válido' })
+  @Length(20, 200, { message: 'El enlace no es válido' })
+  token!: string;
+}

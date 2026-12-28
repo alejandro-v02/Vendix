@@ -24,7 +24,12 @@ import {
 import { AuthGuard, CurrentUserId } from './auth.guard';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
+import {
+  ForgotPasswordDto,
+  ResetPasswordDto,
+  VerifyEmailDto,
+} from './dto/password-reset.dto';
+import { EmailVerificationService } from './email-verification.service';
 import { PasswordResetService } from './password-reset.service';
 import { RefreshDto } from './dto/refresh.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -39,6 +44,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly passwordReset: PasswordResetService,
+    private readonly verification: EmailVerificationService,
   ) {}
 
   @Post('register')
@@ -125,6 +131,34 @@ export class AuthController {
   })
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.passwordReset.reset(dto.token, dto.password);
+  }
+
+  /** Confirma el correo con el token del enlace. No exige sesión: se abre desde el correo. */
+  @Post('verify-email')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Confirmar el correo con el enlace recibido' })
+  @ApiNoContentResponse({ description: 'Correo confirmado' })
+  @ApiBadRequestResponse({
+    description: 'El enlace no es válido, venció o ya se usó',
+  })
+  verifyEmail(@Body() dto: VerifyEmailDto) {
+    return this.verification.verify(dto.token);
+  }
+
+  /** Vuelve a enviar el enlace de confirmación a quien aún no lo ha usado. */
+  @Post('resend-verification')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Reenviar el correo de confirmación' })
+  @ApiAcceptedResponse({
+    description:
+      'Se envió, o no hacía falta (ya verificado o se envió hace menos de un minuto)',
+  })
+  @ApiUnauthorizedResponse({ description: 'Sin sesión válida' })
+  async resendVerification(@CurrentUserId() userId: string) {
+    const sent = await this.verification.send(userId);
+    return { sent };
   }
 
   @Get('me')
