@@ -52,7 +52,10 @@ describe('Recuperación de contraseña (e2e)', () => {
     configureApp(app);
     await app.init();
     jest.spyOn(app.get(MailService), 'send').mockImplementation((to, mail) => {
-      sent.push({ to, subject: mail.subject, text: mail.text });
+      // El correo de bienvenida (confirmar el correo) no es de este flujo.
+      if (!mail.subject.includes('Confirma tu correo')) {
+        sent.push({ to, subject: mail.subject, text: mail.text });
+      }
       return Promise.resolve(true);
     });
     await api()

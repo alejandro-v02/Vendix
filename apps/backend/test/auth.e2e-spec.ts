@@ -43,6 +43,7 @@ describe('Auth (e2e)', () => {
       id: expect.any(String) as string,
       email,
       fullName: 'Ana Gómez',
+      emailVerified: false,
     });
   });
 
