@@ -16,6 +16,21 @@ function freshStore(): SessionStore {
 describe('SessionStore', () => {
   beforeEach(() => localStorage.clear());
 
+  it('marcar el correo como verificado se guarda y sobrevive a recargar', () => {
+    const store = freshStore();
+    store.set({ ...tokens, user: { ...tokens.user, emailVerified: false } });
+    store.markEmailVerified();
+    expect(store.user()?.emailVerified).toBe(true);
+    expect(freshStore().user()?.emailVerified).toBe(true);
+  });
+
+  it('sin sesión, marcar el correo no hace nada', () => {
+    const store = freshStore();
+    store.markEmailVerified();
+    expect(store.user()).toBeNull();
+    expect(localStorage.getItem('vendix.session')).toBeNull();
+  });
+
   it('empieza sin sesión', () => {
     const store = freshStore();
     expect(store.signedIn()).toBe(false);

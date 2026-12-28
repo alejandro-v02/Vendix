@@ -38,6 +38,21 @@ describe('AuthApi', () => {
     expect(store.signedIn()).toBe(false);
   });
 
+  it('confirmar el correo actualiza al usuario de la sesión; reenviar pide sesión', () => {
+    store.set({ ...tokens, user: { ...tokens.user, emailVerified: false } });
+    api.verifyEmail('tok-1234567890123456789').subscribe();
+    const verify = backend.expectOne('/api/auth/verify-email');
+    expect(verify.request.body).toEqual({ token: 'tok-1234567890123456789' });
+    verify.flush(null, { status: 204, statusText: 'No Content' });
+    expect(store.user()?.emailVerified).toBe(true);
+    expect(JSON.parse(localStorage.getItem('vendix.session')!).user.emailVerified).toBe(true);
+
+    let result: unknown;
+    api.resendVerification().subscribe((r) => (result = r));
+    backend.expectOne('/api/auth/resend-verification').flush({ sent: true });
+    expect(result).toEqual({ sent: true });
+  });
+
   it('iniciar sesión guarda los tokens', () => {
     api.login('ana@ejemplo.com', 'Clave-segura-1').subscribe();
     const req = backend.expectOne('/api/auth/login');

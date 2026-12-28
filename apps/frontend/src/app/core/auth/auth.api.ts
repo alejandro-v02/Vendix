@@ -46,6 +46,16 @@ export class AuthApi {
     return this.http.post<void>(`${this.apiUrl}/auth/reset-password`, { token, password }, { context: PUBLIC() });
   }
 
+  /** Confirma el correo con el token del enlace. Funciona con o sin sesión abierta. */
+  verifyEmail(token: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/verify-email`, { token }, { context: PUBLIC() }).pipe(tap(() => this.session.markEmailVerified()));
+  }
+
+  /** Reenvía el enlace de confirmación (requiere sesión). `sent` es false si no hacía falta. */
+  resendVerification(): Observable<{ sent: boolean }> {
+    return this.http.post<{ sent: boolean }>(`${this.apiUrl}/auth/resend-verification`, {});
+  }
+
   /** Cambia el token de renovación por tokens nuevos y devuelve el de acceso. */
   renew(): Observable<string> {
     const refreshToken = this.session.refreshToken();

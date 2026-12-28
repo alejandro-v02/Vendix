@@ -4,6 +4,8 @@ export interface SessionUser {
   id: string;
   email: string;
   fullName: string;
+  /** Si ya confirmó su correo; las sesiones guardadas antes de este campo no lo traen. */
+  emailVerified?: boolean;
 }
 
 /** Lo que devuelve la API al iniciar sesión o renovar. */
@@ -55,6 +57,15 @@ export class SessionStore {
   enterDemo(): void {
     this.demo.set(true);
     this.write(DEMO_KEY, '1');
+  }
+
+  /** El correo se acaba de confirmar: se actualiza sin pedir otra sesión. */
+  markEmailVerified(): void {
+    const user = this.user();
+    const refresh = this.tokens().refresh;
+    if (!user || !refresh) return;
+    this.user.set({ ...user, emailVerified: true });
+    this.write(STORAGE_KEY, JSON.stringify({ refreshToken: refresh, user: { ...user, emailVerified: true } } satisfies Stored));
   }
 
   selectBusiness(id: string | null): void {
