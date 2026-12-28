@@ -5,7 +5,7 @@ import { Access } from '../../core/access/access.service';
 import { ApiError } from '../../core/api/api-error';
 import { injectPageSize } from '../../core/layout/page-size';
 import { ToastService } from '../../core/notifications/toast.service';
-import { Member, TeamApi } from '../../core/team/team.api';
+import { Invitation, Member, TeamApi, isInvitation } from '../../core/team/team.api';
 import { Modal } from '../../shared/modal/modal';
 import { Pager } from '../../shared/pager/pager';
 import { StatusPill } from '../../shared/status-pill/status-pill';
@@ -51,9 +51,23 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
         }
       </ul>
       @if (pages() > 1) { <app-pager [page]="page()" [pages]="pages()" (pageChange)="page.set($event)" /> }
+
+      @if (invitations().length) {
+        <section class="pending" aria-label="Invitaciones pendientes">
+          <h3>Invitaciones pendientes</h3>
+          <ul>
+            @for (i of invitations(); track i.id) {
+              <li class="vx-glass">
+                <span class="who"><strong>{{ i.email }}</strong><small>{{ labels[i.role] }} · {{ expiry(i) }}</small></span>
+                <button type="button" class="remove" [disabled]="busy() === i.id" (click)="cancelInvitation(i)">Cancelar</button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
     }
 
-    <app-modal [(open)]="adding" title="Agregar persona" subtitle="Debe tener su cuenta de Vendix" icon="users">
+    <app-modal [(open)]="adding" title="Agregar persona" subtitle="Si aún no tiene cuenta, le enviamos una invitación" icon="users">
       <form novalidate (submit)="$event.preventDefault(); add()">
         <label>Correo de la persona
           <input name="email" type="email" autocomplete="off" placeholder="ana@ejemplo.com" [value]="email()" (input)="email.set($any($event.target).value)" />
@@ -80,6 +94,12 @@ import { StatusPill } from '../../shared/status-pill/status-pill';
     .remove { min-height: 36px; padding: 0 12px; border: 1px solid var(--vx-border); border-radius: 10px; background: transparent; color: var(--vx-text); font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; transition: border-color 0.3s ease, color 0.3s ease; }
     .remove:hover { border-color: var(--vx-danger, #e5484d); color: var(--vx-danger, #e5484d); }
     .remove.sure { border-color: var(--vx-danger, #e5484d); background: var(--vx-danger, #e5484d); color: #fff; }
+    .pending { margin-top: 18px; }
+    .pending h3 { margin: 0 0 10px; color: var(--vx-muted); font-size: 13px; font-weight: 700; }
+    .pending ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .pending li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; animation: pending-in 0.5s cubic-bezier(0.34, 1.35, 0.5, 1) backwards; }
+    @keyframes pending-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+    @media (prefers-reduced-motion: reduce) { .pending li { animation: none; } }
     .link { border: 0; background: transparent; color: var(--vx-primary); font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
     .note { color: var(--vx-muted); text-align: center; }
     .note.error { color: var(--vx-danger, #e5484d); }
@@ -106,6 +126,7 @@ export class TeamLive {
 
   protected readonly labels = ROLE_LABELS;
   protected readonly members = signal<Member[]>([]);
+  protected readonly invitations = signal<Invitation[]>([]);
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
   protected readonly page = signal(0);
@@ -141,7 +162,9 @@ export class TeamLive {
     this.loading.set(true);
     this.loadError.set(null);
     try {
-      this.members.set(await firstValueFrom(this.api.list()));
+      const [members, invitations] = await Promise.all([firstValueFrom(this.api.list()), firstValueFrom(this.api.invitations())]);
+      this.members.set(members);
+      this.invitations.set(invitations);
     } catch (error) {
       this.loadError.set(error instanceof ApiError ? error.message : 'No pudimos cargar el equipo.');
     } finally {
@@ -165,12 +188,32 @@ export class TeamLive {
     this.busy.set('add');
     this.formError.set(null);
     try {
-      const member = await firstValueFrom(this.api.add(email, this.role()));
+      const result = await firstValueFrom(this.api.add(email, this.role()));
       await this.load(); // la lista vuelve ordenada por rol
       this.adding.set(false);
-      this.toast.success(`${member.fullName} ya está en el equipo`);
+      this.toast.success(isInvitation(result) ? `Le enviamos una invitación a ${result.email}` : `${result.fullName} ya está en el equipo`);
     } catch (error) {
       this.formError.set(error instanceof ApiError ? error.message : 'No pudimos agregar a esa persona.');
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  /** Cuánto le queda a una invitación, en palabras. */
+  protected expiry(i: Invitation): string {
+    const days = Math.max(0, Math.ceil((new Date(i.expiresAt).getTime() - Date.now()) / 86_400_000));
+    return days <= 1 ? 'vence hoy o mañana' : `vence en ${days} días`;
+  }
+
+  protected async cancelInvitation(i: Invitation): Promise<void> {
+    this.busy.set(i.id);
+    try {
+      await firstValueFrom(this.api.cancelInvitation(i.id));
+      this.invitations.update((list) => list.filter((x) => x.id !== i.id));
+      this.toast.success(`Invitación a ${i.email} cancelada`);
+    } catch (error) {
+      this.toast.error(error instanceof ApiError ? error.message : 'No pudimos cancelar la invitación.');
+      await this.load();
     } finally {
       this.busy.set(null);
     }

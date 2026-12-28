@@ -20,6 +20,12 @@ describe('TeamApi', () => {
     expect(add.request.method).toBe('POST');
     expect(add.request.body).toEqual({ email: 'ana@ejemplo.com', role: 'MANAGER' });
 
+    api.invitations().subscribe();
+    expect(backend.expectOne('/api/businesses/current/members/invitations').request.method).toBe('GET');
+    api.cancelInvitation('i1').subscribe();
+    const cancel = backend.expectOne('/api/businesses/current/members/invitations/i1');
+    expect(cancel.request.method).toBe('DELETE');
+
     api.changeRole('m1', 'EMPLOYEE').subscribe();
     const patch = backend.expectOne('/api/businesses/current/members/m1');
     expect(patch.request.method).toBe('PATCH');

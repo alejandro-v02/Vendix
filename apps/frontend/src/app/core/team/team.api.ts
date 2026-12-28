@@ -15,6 +15,21 @@ export interface Member {
   isYou: boolean;
 }
 
+/** Invitación pendiente: alguien sin cuenta al que se le envió un correo. */
+export interface Invitation {
+  id: string;
+  email: string;
+  role: Role;
+  expiresAt: string;
+  createdAt: string;
+  invitation: true;
+}
+
+/** Si lo que devolvió `add` fue una invitación (el correo no tenía cuenta) y no un miembro. */
+export function isInvitation(result: Member | Invitation): result is Invitation {
+  return 'invitation' in result;
+}
+
 /** Llamadas del equipo (docs/api/API.md). Necesitan el negocio activo: el interceptor lo manda. */
 @Injectable({ providedIn: 'root' })
 export class TeamApi {
@@ -25,8 +40,17 @@ export class TeamApi {
     return this.http.get<Member[]>(this.url);
   }
 
-  add(email: string, role: Role): Observable<Member> {
-    return this.http.post<Member>(this.url, { email, role });
+  /** Un correo con cuenta entra como miembro; uno sin cuenta recibe una invitación por correo. */
+  add(email: string, role: Role): Observable<Member | Invitation> {
+    return this.http.post<Member | Invitation>(this.url, { email, role });
+  }
+
+  invitations(): Observable<Invitation[]> {
+    return this.http.get<Invitation[]>(`${this.url}/invitations`);
+  }
+
+  cancelInvitation(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.url}/invitations/${id}`);
   }
 
   changeRole(id: string, role: Role): Observable<Member> {

@@ -10,6 +10,7 @@ import { TeamLive } from './team-live';
 const tick = () => new Promise((r) => setTimeout(r));
 const member = (id: string, role: string, extra = {}) => ({ id, userId: 'u' + id, email: `${id}@ejemplo.com`, fullName: `Persona ${id}`, role, joinedAt: '2026-12-25', isYou: false, ...extra });
 const URL = '/api/businesses/current/members';
+const INV = `${URL}/invitations`;
 
 describe('TeamLive', () => {
   let backend: HttpTestingController;
@@ -22,7 +23,7 @@ describe('TeamLive', () => {
     HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
   });
 
-  async function open(actor: 'OWNER' | 'ADMIN', list: unknown[]) {
+  async function open(actor: 'OWNER' | 'ADMIN', list: unknown[], invitations: unknown[] = []) {
     localStorage.clear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting()] });
@@ -31,6 +32,7 @@ describe('TeamLive', () => {
     fixture = TestBed.createComponent(TeamLive);
     fixture.detectChanges();
     backend.expectOne(URL).flush(list);
+    backend.expectOne(INV).flush(invitations);
     await tick();
     fixture.detectChanges();
   }
@@ -94,6 +96,36 @@ describe('TeamLive', () => {
     expect(el().querySelector('.error')?.textContent).toContain('No hay una cuenta');
   });
 
+  it('lista las invitaciones pendientes y permite cancelarlas', async () => {
+    const pending = { id: 'i1', email: 'nueva@ejemplo.com', role: 'MANAGER', expiresAt: new Date(Date.now() + 5 * 86_400_000).toISOString(), createdAt: '2026-12-27', invitation: true };
+    await open('OWNER', [member('o', 'OWNER', { isYou: true })], [pending]);
+    expect(el().querySelector('.pending')?.textContent).toContain('nueva@ejemplo.com');
+    expect(el().querySelector('.pending')?.textContent).toContain('vence en 5 días');
+    (el().querySelector('.pending .remove') as HTMLButtonElement).click();
+    backend.expectOne(`${INV}/i1`).flush(null, { status: 204, statusText: 'No Content' });
+    await tick();
+    fixture.detectChanges();
+    expect(el().querySelector('.pending')).toBeNull();
+  });
+
+  it('agregar un correo sin cuenta manda la invitación y la deja pendiente', async () => {
+    await open('OWNER', [member('o', 'OWNER', { isYou: true })]);
+    fixture.componentInstance['openAdd']();
+    fixture.detectChanges();
+    const input = el().querySelector<HTMLInputElement>('input[name="email"]')!;
+    input.value = 'sincuenta@ejemplo.com';
+    input.dispatchEvent(new Event('input'));
+    el().querySelector('form')!.dispatchEvent(new Event('submit'));
+    const pending = { id: 'i2', email: 'sincuenta@ejemplo.com', role: 'EMPLOYEE', expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(), createdAt: '2026-12-27', invitation: true };
+    backend.expectOne(URL).flush(pending, { status: 202, statusText: 'Accepted' });
+    await tick();
+    backend.expectOne(URL).flush([member('o', 'OWNER', { isYou: true })]);
+    backend.expectOne(INV).flush([pending]);
+    await tick();
+    fixture.detectChanges();
+    expect(el().querySelector('.pending')?.textContent).toContain('sincuenta@ejemplo.com');
+  });
+
   it('si no carga ofrece reintentar', async () => {
     localStorage.clear();
     TestBed.resetTestingModule();
@@ -102,6 +134,7 @@ describe('TeamLive', () => {
     fixture = TestBed.createComponent(TeamLive);
     fixture.detectChanges();
     backend.expectOne(URL).flush(null, { status: 500, statusText: 'x' });
+    backend.expectOne(INV).flush([]);
     await tick();
     fixture.detectChanges();
     expect(el().querySelector('[role="alert"]')?.textContent).toContain('Reintentar');
