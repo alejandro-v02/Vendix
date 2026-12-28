@@ -8,7 +8,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { InvitationApi } from '../../core/auth/invitation.api';
 import { Login } from './login';
 
-const tokens = { accessToken: 'a', refreshToken: 'r', user: { id: '1', email: 'ana@ejemplo.com', fullName: 'Ana' } };
+const tokens = { accessToken: 'a', refreshToken: 'r', user: { id: '1', email: 'ana@ejemplo.com', fullName: 'Ana', emailVerified: false } };
 const biz = { id: 'b1', name: 'Tienda', slug: 't', currency: 'COP', timezone: 'America/Bogota', role: 'OWNER' };
 const tick = () => new Promise((r) => setTimeout(r));
 /** Espera a que ocurra algo asíncrono, como la salida animada de la tarjeta. */
@@ -171,6 +171,7 @@ describe('Login', () => {
     backend.expectOne('/api/invitations/accept').flush({ businessId: 'b1' });
     await tick();
     expect(TestBed.inject(SessionStore).businessId()).toBe('b1');
+    expect(TestBed.inject(SessionStore).user()?.emailVerified).toBe(true);
     expect(TestBed.inject(InvitationApi).pending()).toBeNull();
     backend.expectOne('/api/businesses').flush([biz]);
     await tick();

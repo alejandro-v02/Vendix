@@ -27,10 +27,10 @@ import { Icon } from '../../../shared/icon/icon';
   `,
   styles: `
     :host { display: contents; }
-    .banner { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; font-size: 13px; animation: drop 0.6s cubic-bezier(0.34, 1.35, 0.5, 1) backwards; }
+    .banner { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; border-radius: 16px; font-size: 13px; animation: drop 0.6s cubic-bezier(0.34, 1.35, 0.5, 1) backwards; }
     .text { flex: 1; min-width: 0; color: var(--vx-muted); }
     .text strong { color: var(--vx-text); }
-    .send { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px; border: 1px solid var(--vx-border); border-radius: 10px; background: transparent; color: var(--vx-text); font: 600 13px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; transition: border-color 0.3s ease; }
+    .send { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; border: 1px solid var(--vx-border); border-radius: 10px; background: transparent; color: var(--vx-text); font: 600 13px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; transition: border-color 0.3s ease; }
     .send:hover:not(:disabled) { border-color: var(--vx-primary); }
     .send:disabled { opacity: 0.7; cursor: default; }
     .close { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--vx-muted); cursor: pointer; }

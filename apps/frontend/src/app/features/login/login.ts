@@ -332,6 +332,7 @@ export class Login {
     try {
       const { businessId } = await firstValueFrom(this.invitations.accept(token));
       this.session.selectBusiness(businessId);
+      this.session.markEmailVerified(); // abrir el enlace desde su buzón confirma el correo
       this.toast.success('Aceptaste la invitación');
     } catch (error) {
       this.toast.error(error instanceof ApiError ? error.message : 'No pudimos aceptar la invitación.');

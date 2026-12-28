@@ -124,6 +124,7 @@ export class Invitation {
     this.failure.set(null);
     try {
       const { businessId } = await firstValueFrom(this.invitations.accept(this.token));
+      this.session.markEmailVerified(); // abrir el enlace desde su buzón confirma el correo
       await this.workspace.select(businessId);
       this.toast.success(`Ya eres parte de ${this.preview()!.businessName}`);
       await this.router.navigateByUrl('/inicio');
