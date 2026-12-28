@@ -106,3 +106,6 @@ small { color: var(--vx-muted); font-size: 12px; }
 .tick svg { width: 28px; height: 28px; fill: none; stroke: var(--vx-good); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 26; animation: draw 0.6s var(--smooth) 0.25s backwards; }
 @keyframes pop { from { opacity: 0; transform: scale(0.4); } }
 @keyframes draw { from { stroke-dashoffset: 26; } }
+
+/* Aviso de invitación sobre las pestañas */
+.hint { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--vx-primary) 14%, transparent); color: var(--vx-text); font-size: 13px; text-align: center; }

@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { apiErrorInterceptor } from '../../core/api/api-error';
 import { SessionStore } from '../../core/auth/session.store';
+import { InvitationApi } from '../../core/auth/invitation.api';
 import { Login } from './login';
 
 const tokens = { accessToken: 'a', refreshToken: 'r', user: { id: '1', email: 'ana@ejemplo.com', fullName: 'Ana' } };
@@ -145,6 +146,37 @@ describe('Login', () => {
     fixture().detectChanges();
     expect(root.textContent).toContain('Revisa tu correo');
     expect(root.textContent).toContain('ana@ejemplo.com');
+  });
+
+  it('al llegar desde una invitación escribe el correo invitado y avisa', async () => {
+    sessionStorage.setItem('vendix.invitation', 'tok-1234567890123456789');
+    const f = TestBed.createComponent(Login);
+    f.detectChanges();
+    backend.expectOne((r) => r.url === '/api/invitations/preview').flush({ email: 'ana@ejemplo.com', role: 'MANAGER', businessName: 'Tienda La Esquina', inviterName: 'Carlos' });
+    await tick();
+    f.detectChanges();
+    const node = f.nativeElement as HTMLElement;
+    expect(node.querySelector('.hint')?.textContent).toContain('Carlos te invitó a Tienda La Esquina');
+    expect(node.querySelector<HTMLInputElement>('input[name="email"]')!.value).toBe('ana@ejemplo.com');
+    sessionStorage.clear();
+  });
+
+  it('tras iniciar sesión acepta la invitación pendiente y elige ese negocio', async () => {
+    sessionStorage.setItem('vendix.invitation', 'tok-1234567890123456789');
+    type('email', 'ana@ejemplo.com');
+    type('password', 'secreta123');
+    await submit();
+    backend.expectOne('/api/auth/login').flush(tokens);
+    await tick();
+    backend.expectOne('/api/invitations/accept').flush({ businessId: 'b1' });
+    await tick();
+    expect(TestBed.inject(SessionStore).businessId()).toBe('b1');
+    expect(TestBed.inject(InvitationApi).pending()).toBeNull();
+    backend.expectOne('/api/businesses').flush([biz]);
+    await tick();
+    backend.expectOne('/api/businesses/current').flush({ ...biz, permissions: [] });
+    await until(() => navigated.length > 0);
+    expect(navigated).toEqual(['/inicio']);
   });
 
   it('el modo demostración entra sin cuenta', async () => {

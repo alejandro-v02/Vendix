@@ -1,8 +1,10 @@
 import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ROLE_LABELS } from '../../core/access/access';
 import { ApiError } from '../../core/api/api-error';
+import { InvitationApi } from '../../core/auth/invitation.api';
+import { ToastService } from '../../core/notifications/toast.service';
 import { AuthApi } from '../../core/auth/auth.api';
 import { BusinessSummary } from '../../core/auth/business.api';
 import { SessionStore } from '../../core/auth/session.store';
@@ -30,6 +32,7 @@ type Mode = 'login' | 'register';
         @switch (step()) {
           @case ('auth') {
             <div class="step" animate.leave="step-out">
+              @if (invitationHint(); as hint) { <p class="hint">{{ hint }}</p> }
               <div class="tabs" role="tablist" aria-label="Acceso" [attr.data-mode]="mode()">
                 <button type="button" role="tab" [class.on]="mode() === 'login'" [attr.aria-selected]="mode() === 'login'" (click)="setMode('login')">Iniciar sesión</button>
                 <button type="button" role="tab" [class.on]="mode() === 'register'" [attr.aria-selected]="mode() === 'register'" (click)="setMode('register')">Crear cuenta</button>
@@ -147,6 +150,10 @@ export class Login {
   protected readonly busy = signal(false);
   protected readonly failure = signal<string | null>(null);
   private readonly submitted = signal(false);
+  private readonly invitations = inject(InvitationApi);
+  private readonly toast = inject(ToastService);
+  /** «Te invitaron a …»: se muestra al llegar desde el enlace de una invitación. */
+  protected readonly invitationHint = signal<string | null>(null);
   protected readonly forgotSent = signal(false);
   protected readonly leaving = signal(false);
   private readonly card = viewChild<ElementRef<HTMLElement>>('card');
@@ -165,6 +172,8 @@ export class Login {
   }));
 
   constructor() {
+    if (inject(ActivatedRoute).snapshot.queryParamMap.get('modo') === 'registro') this.mode.set('register');
+    void this.showInvitation();
     // Con sesión pero sin negocio elegido (por ejemplo, tras recargar) se retoma donde quedó.
     if (this.session.signedIn()) void this.resume();
   }
@@ -203,6 +212,7 @@ export class Login {
       }
       await firstValueFrom(this.auth.login(email, this.password()));
       this.password.set('');
+      await this.acceptPendingInvitation();
       await this.afterSignIn(await this.workspace.load());
     });
   }
@@ -300,6 +310,34 @@ export class Login {
     this.leaving.set(true);
     await new Promise((resolve) => setTimeout(resolve, EXIT_MS));
     await this.router.navigateByUrl('/inicio');
+  }
+
+  /** Si se llegó desde una invitación, el correo invitado ya viene escrito. */
+  private async showInvitation(): Promise<void> {
+    const token = this.invitations.pending();
+    if (!token || this.session.signedIn()) return;
+    try {
+      const preview = await firstValueFrom(this.invitations.preview(token));
+      if (!this.email()) this.email.set(preview.email);
+      this.invitationHint.set(`${preview.inviterName} te invitó a ${preview.businessName}. Usa el correo ${preview.email}.`);
+    } catch {
+      this.invitations.forget(); // venció o ya se usó: no se arrastra
+    }
+  }
+
+  /** Con sesión recién iniciada, acepta la invitación pendiente y deja ese negocio como el activo. */
+  private async acceptPendingInvitation(): Promise<void> {
+    const token = this.invitations.pending();
+    if (!token) return;
+    try {
+      const { businessId } = await firstValueFrom(this.invitations.accept(token));
+      this.session.selectBusiness(businessId);
+      this.toast.success('Aceptaste la invitación');
+    } catch (error) {
+      this.toast.error(error instanceof ApiError ? error.message : 'No pudimos aceptar la invitación.');
+    } finally {
+      this.invitations.forget();
+    }
   }
 
   private async resume(): Promise<void> {
