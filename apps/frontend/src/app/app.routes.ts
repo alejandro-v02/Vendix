@@ -75,5 +75,6 @@ export const routes: Routes = [
   { path: 'acceso', title: 'Iniciar sesión', canActivate: [guestGuard], loadComponent: () => import('./features/login/login').then((m) => m.Login) },
   { path: 'restablecer', title: 'Nueva contraseña', loadComponent: () => import('./features/reset-password/reset-password').then((m) => m.ResetPassword) },
   { path: 'verificar', title: 'Confirmar correo', loadComponent: () => import('./features/verify-email/verify-email').then((m) => m.VerifyEmail) },
+  { path: 'invitacion', title: 'Invitación', loadComponent: () => import('./features/invitation/invitation').then((m) => m.Invitation) },
   { path: '', component: Shell, canActivate: [authGuard, workspaceGuard], children: pages },
 ];
