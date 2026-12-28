@@ -10,6 +10,7 @@ import { isUniqueViolation } from '../../common/database-errors';
 import { User } from '../users/user.entity';
 import { BusinessContext } from './business-context';
 import { BusinessMembership, BusinessRole } from './business-membership.entity';
+import { InvitationsService, InvitationView } from './invitations.service';
 import { canAssignRole } from './permissions';
 
 /** Una persona del equipo tal como la ve quien gestiona el negocio. */
@@ -40,6 +41,7 @@ export class TeamService {
     private readonly memberships: Repository<BusinessMembership>,
     @InjectRepository(User)
     private readonly users: Repository<User>,
+    private readonly invitations: InvitationsService,
   ) {}
 
   async list(context: BusinessContext, userId: string): Promise<Member[]> {
@@ -55,25 +57,22 @@ export class TeamService {
   }
 
   /**
-   * Agrega a alguien que ya tiene cuenta. Todavía no se envían invitaciones por correo: si la
-   * cuenta no existe se le pide a la persona que se registre primero.
+   * Agrega a alguien que ya tiene cuenta. Si el correo no tiene cuenta se crea una invitación y
+   * se le envía por correo: se unirá cuando la acepte.
    */
   async add(
     context: BusinessContext,
     actorId: string,
     email: string,
     role: BusinessRole,
-  ): Promise<Member> {
+  ): Promise<Member | InvitationView> {
     // Se compara como alta: la persona aún no tiene rol, así que no hay a quién "tocar".
     if (!canAssignRole(context.role, BusinessRole.EMPLOYEE, role)) {
       throw new ForbiddenException('No puedes dar ese rol');
     }
     const user = await this.users.findOneBy({ email });
-    if (!user) {
-      throw new NotFoundException(
-        'No hay una cuenta con ese correo. Pídele que cree su cuenta en Vendix y vuelve a agregarla.',
-      );
-    }
+    // Sin cuenta: se le envía una invitación y se unirá cuando la acepte.
+    if (!user) return this.invitations.invite(context, actorId, email, role);
     try {
       const saved = await this.memberships.save(
         this.memberships.create({

@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -17,6 +18,8 @@ import { AddMemberDto, ChangeRoleDto } from './dto/member.dto';
 import { Permission } from './permissions';
 import { RequirePermission } from './require-permission';
 import { TeamService } from './team.service';
+import { InvitationsService } from './invitations.service';
+import type { Response } from 'express';
 
 /** Equipo del negocio activo: ver, agregar, cambiar de rol y quitar personas. */
 @ApiTags('team')
@@ -26,7 +29,10 @@ import { TeamService } from './team.service';
 @UseGuards(AuthGuard)
 @Controller('businesses/current/members')
 export class TeamController {
-  constructor(private readonly team: TeamService) {}
+  constructor(
+    private readonly team: TeamService,
+    private readonly invitations: InvitationsService,
+  ) {}
 
   @Get()
   list(
@@ -36,13 +42,32 @@ export class TeamController {
     return this.team.list(business, userId);
   }
 
+  /** 201 con el miembro si ya tenía cuenta; 202 con la invitación si hubo que invitarla por correo. */
   @Post()
-  add(
+  async add(
     @CurrentBusiness() business: BusinessContext,
     @CurrentUserId() userId: string,
     @Body() dto: AddMemberDto,
+    @Res({ passthrough: true }) res: Response,
   ) {
-    return this.team.add(business, userId, dto.email, dto.role);
+    const result = await this.team.add(business, userId, dto.email, dto.role);
+    if ('invitation' in result) res.status(202);
+    return result;
+  }
+
+  /** Invitaciones enviadas que aún nadie aceptó ni vencieron. */
+  @Get('invitations')
+  pendingInvitations(@CurrentBusiness() business: BusinessContext) {
+    return this.invitations.list(business);
+  }
+
+  @Delete('invitations/:id')
+  @HttpCode(204)
+  cancelInvitation(
+    @CurrentBusiness() business: BusinessContext,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.invitations.cancel(business, id);
   }
 
   @Patch(':id')
