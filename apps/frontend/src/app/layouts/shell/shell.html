@@ -9,6 +9,7 @@
 
   <div class="content" [attr.inert]="layout.sidebarOpen() ? '' : null">
     <app-topbar class="vx-glass" />
+    <app-verify-banner />
     <main #main id="contenido" tabindex="-1" [class.loading]="loading()" [attr.aria-busy]="loading()">
       @if (loading()) {
         <app-page-skeleton [path]="path()" />

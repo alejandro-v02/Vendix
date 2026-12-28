@@ -5,10 +5,11 @@ import { PageSkeleton } from '../../shared/page-skeleton/page-skeleton';
 import { LayoutService } from '../../core/layout/layout.service';
 import { Sidebar } from './sidebar/sidebar';
 import { Topbar } from './topbar/topbar';
+import { VerifyBanner } from './verify-banner/verify-banner';
 
 @Component({
   selector: 'app-shell',
-  imports: [PageSkeleton, RouterOutlet, Sidebar, Topbar],
+  imports: [PageSkeleton, RouterOutlet, Sidebar, Topbar, VerifyBanner],
   host: { '(document:keydown.escape)': 'layout.close()', '(window:resize)': 'onResize()' },
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
