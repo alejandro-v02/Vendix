@@ -1,5 +1,6 @@
 import { DataSourceOptions } from 'typeorm';
 import { Business } from '../modules/businesses/business.entity';
+import { BusinessInvitation } from '../modules/businesses/business-invitation.entity';
 import { BusinessMembership } from '../modules/businesses/business-membership.entity';
 import { EmailVerificationToken } from '../modules/auth/email-verification-token.entity';
 import { PasswordResetToken } from '../modules/auth/password-reset-token.entity';
@@ -13,6 +14,7 @@ export const ENTITIES = [
   RefreshToken,
   PasswordResetToken,
   EmailVerificationToken,
+  BusinessInvitation,
 ];
 
 /** Opciones únicas de conexión, compartidas por la app y la CLI de migraciones. */
