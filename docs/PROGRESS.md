@@ -140,8 +140,13 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Frontend: «¿Olvidaste tu contraseña?» en el acceso (con confirmación animada) y la pantalla `/restablecer` con medidor de seguridad. El enlace se quita de la dirección al abrirlo.
 - Probado: 75 unitarias y 71 e2e del backend (10 nuevas de recuperación y una de límite), 156 del frontend; recorrido real en el navegador: pedir el enlace, abrirlo, contraseñas distintas, cambiarla, entrar con la nueva (la vieja ya no sirve) y reutilizar el enlace (se rechaza); sin scroll en 360×640.
 
+## Semana 3, día 2
+
+- Confirmación del correo: enlace de 48 horas al registrarse, `POST /auth/verify-email` y `/resend-verification`; `emailVerified` en la sesión. Aviso animado y ocultable en el panel con botón de reenviar, y pantalla `/verificar`. No bloquea el uso de la cuenta.
+- Invitaciones por correo: agregar a alguien sin cuenta le envía una invitación de 7 días (202); el equipo muestra las pendientes y permite cancelarlas. Pantalla `/invitacion` con negocio, rol y quién invitó; si no hay sesión sigue en el acceso con el correo ya escrito y la acepta al entrar; si hay otra cuenta abierta ofrece cambiar de cuenta.
+- Dos tablas nuevas con sus migraciones (probadas al revertir): `email_verification_tokens` y `business_invitations`.
+- Probado: 91 e2e y 76 unitarias del backend, 180 del frontend; recorrido real en el navegador: el dueño invita, la invitada abre el enlace, crea su cuenta, entra como Empleado con el correo ya confirmado, y reutilizar el enlace se rechaza.
+
 ## Pendiente para la Fase 2
 
-- Verificación de correo al registrarse.
-- Invitaciones por correo (hoy se agrega a quien ya tiene cuenta).
 - Despliegue y backups (Fase 7).

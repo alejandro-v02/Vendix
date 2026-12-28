@@ -36,6 +36,7 @@
 | 6 | Acceso y registro en el frontend | Hecho |
 | 7 | Gestión de usuarios del negocio y cierre | Hecho |
 | 8 | Correo y recuperación de contraseña | Hecho |
+| 9 | Confirmación del correo e invitaciones por correo | Hecho |
 
 ## Reglas
 

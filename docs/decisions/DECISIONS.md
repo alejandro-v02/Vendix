@@ -55,3 +55,7 @@
 | 51 | Restablecer la contraseña cierra todas las sesiones y avisa por correo | Si alguien más tenía la sesión abierta, queda fuera; y quien no lo hizo se entera |
 | 52 | Sin servidor SMTP el correo se escribe en el log (con el enlace, salvo en producción) | Se puede desarrollar y probar sin cuenta de correo; en producción nunca se registra un enlace usable |
 | 53 | El tope de estilos por componente sube de 8 a 12 kB | La pantalla de acceso y la de restablecer comparten una hoja de 9 kB con sus animaciones; partirla duplicaría reglas |
+| 54 | Confirmar el correo no bloquea el uso de la cuenta, solo se avisa | No se pierde a quien aún no abrió su buzón; el aviso se puede ocultar y la confirmación sirve sobre todo para que la recuperación de contraseña llegue a un correo suyo |
+| 55 | El enlace de confirmación guarda el correo al que se envió | Si el correo de la cuenta cambia, el enlace viejo ya no confirma el nuevo |
+| 56 | Invitar a un correo sin cuenta crea una invitación en vez de fallar | Es lo que se espera de un equipo; el token por correo prueba que la persona controla ese buzón |
+| 57 | Aceptar una invitación exige la cuenta del mismo correo, y confirma ese correo | Un enlace reenviado a otra persona no le da acceso; abrirlo desde el buzón invitado ya prueba que es suyo |

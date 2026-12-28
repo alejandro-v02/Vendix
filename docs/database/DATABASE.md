@@ -10,9 +10,11 @@ PostgreSQL 17 con migraciones de TypeORM.
 | `businesses` | name, slug, currency, timezone, is_active | `slug` único entre no borrados |
 | `business_memberships` | user_id, business_id, role (OWNER, ADMIN, MANAGER, EMPLOYEE) | único `(user_id, business_id)`; `business_id` |
 | `refresh_tokens` | user_id, token_hash (SHA-256), family_id, expires_at, revoked_at, user_agent | `token_hash` único; `user_id`; `family_id` |
+| `email_verification_tokens` | user_id, token_hash (SHA-256), email, expires_at, used_at | `token_hash` único; `user_id` |
+| `business_invitations` | business_id, email, role, token_hash (SHA-256), invited_by, expires_at, accepted_at | `token_hash` único; `business_id` |
 | `password_reset_tokens` | user_id, token_hash (SHA-256), expires_at, used_at | `token_hash` único; `user_id` |
 
-Todas tienen `id` (UUID) y `created_at`; menos `refresh_tokens` y `password_reset_tokens`, también `updated_at` y `deleted_at` (borrado lógico). Los tokens de renovación se revocan (`revoked_at`) y se borran en cascada con la cuenta.
+Todas tienen `id` (UUID) y `created_at`; menos `refresh_tokens` y las tablas de tokens (`password_reset_tokens`, `email_verification_tokens`, `business_invitations`), también `updated_at` y `deleted_at` (borrado lógico). Los tokens de renovación se revocan (`revoked_at`) y se borran en cascada con la cuenta.
 
 ```
 users 1 ──< business_memberships >── 1 businesses

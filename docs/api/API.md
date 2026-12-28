@@ -133,9 +133,29 @@ Requieren sesión, `X-Business-Id` y el permiso `team.manage` (ADMIN y OWNER).
 
 Reglas (`canAssignRole`): el OWNER es único e intocable; nadie cambia su propio rol ni se quita a sí mismo; nadie da un rol superior al suyo ni toca a quien tiene su mismo rol o uno mayor (un ADMIN no toca a otro ADMIN). Rompen la regla con 403. Un miembro de otro negocio responde 404.
 
+## Invitaciones por correo
+
+`POST /api/businesses/current/members` con un correo **sin cuenta** responde **202** con una invitación (`invitation: true`) y le envía un correo; con cuenta sigue respondiendo 201 con el miembro. Una sola invitación pendiente por correo: invitar de nuevo reemplaza a la anterior. Vale 7 días y solo se guarda la huella del token.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/businesses/current/members/invitations` | Pendientes (necesita `team.manage`). |
+| `DELETE /api/businesses/current/members/invitations/:id` | Cancelarla (204). No se cancelan las de un rol superior al propio. |
+| `GET /api/invitations/preview?token=` | Público: negocio, rol y quién invitó, para mostrarlo antes de iniciar sesión. |
+| `POST /api/invitations/accept` `{ token }` | Con sesión de la cuenta **del correo invitado** (403 si es otra). Crea la membresía con el rol invitado y marca el correo como confirmado. |
+
 ## Permisos
 
 Una ruta protegida con `@RequirePermission` responde **403 "No tienes permiso para hacer esto"** si el rol de la persona en el negocio activo no tiene el permiso. La tabla de qué rol tiene cada permiso está en [ROLES.md](../ROLES.md).
+
+## Confirmar el correo
+
+Al registrarse llega un correo con un enlace a `<FRONTEND_URL>/verificar?token=…` (vale 48 horas). La cuenta puede usarse sin confirmar; `emailVerified` indica si ya lo hizo (viene en `user` de la sesión y en `GET /api/auth/me`).
+
+| Ruta | Qué hace |
+|---|---|
+| `POST /api/auth/verify-email` `{ token }` | Confirma el correo. 204; 400 si el enlace no es válido, venció, ya se usó o el correo de la cuenta cambió. Sin sesión. |
+| `POST /api/auth/resend-verification` | Con sesión. 202 `{ sent }`; `sent: false` si ya está verificada o se envió hace menos de un minuto. Pedir otro anula el anterior. |
 
 ## Recuperar la contraseña
 
