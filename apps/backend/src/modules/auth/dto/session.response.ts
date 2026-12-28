@@ -5,6 +5,10 @@ export class PublicUserResponse {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty({ example: 'ana@ejemplo.com' }) email!: string;
   @ApiProperty({ example: 'Ana Gómez' }) fullName!: string;
+  @ApiProperty({
+    description: 'Si confirmó su correo con el enlace que se le envió',
+  })
+  emailVerified!: boolean;
 }
 
 export class SessionResponse {

@@ -50,3 +50,25 @@ export function passwordChangedEmail(fullName: string): Email {
       `</div>`,
   };
 }
+
+/** Correo con el enlace para confirmar la dirección de la cuenta. */
+export function verificationEmail(
+  fullName: string,
+  url: string,
+  hours: number,
+): Email {
+  const name = fullName.split(' ')[0] || 'hola';
+  return {
+    subject: 'Confirma tu correo en Vendix',
+    text:
+      `Hola ${name},\n\nBienvenido a Vendix. Confirma que este correo es tuyo abriendo el enlace (vale ${hours} horas):\n\n${url}\n\n` +
+      'Si no creaste una cuenta, ignora este correo.\n\n— Vendix',
+    html:
+      `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#111">` +
+      `<h2 style="margin:0 0 16px">Confirma tu correo</h2>` +
+      `<p>Hola ${escape(name)}, bienvenido a Vendix. Confirma que este correo es tuyo:</p>` +
+      `<p style="margin:24px 0"><a href="${escape(url)}" style="background:#2f6bff;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700">Confirmar correo</a></p>` +
+      `<p style="color:#555;font-size:13px">El enlace vale ${hours} horas. Si no creaste una cuenta, ignora este correo.</p>` +
+      `</div>`,
+  };
+}

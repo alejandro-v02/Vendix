@@ -4,6 +4,7 @@ import { QueryFailedError, Repository } from 'typeorm';
 import { User } from '../users/user.entity';
 import { AuthService } from './auth.service';
 import { hashPassword } from './password';
+import { EmailVerificationService } from './email-verification.service';
 import { SessionsService } from './sessions.service';
 
 const sessionsFake = () => ({
@@ -12,6 +13,8 @@ const sessionsFake = () => ({
   revokeAll: jest.fn().mockResolvedValue(undefined),
   revokeSessionOf: jest.fn().mockResolvedValue(undefined),
 });
+
+const verificationFake = () => ({ sendInBackground: jest.fn() });
 
 const dto = {
   email: 'ana@ejemplo.com',
@@ -27,10 +30,12 @@ describe('AuthService.register', () => {
       Promise.resolve({ ...data, id: 'u-1' }),
     ),
   };
+  const verification = verificationFake();
   const service = new AuthService(
     users as unknown as Repository<User>,
     {} as JwtService,
     sessionsFake() as unknown as SessionsService,
+    verification as unknown as EmailVerificationService,
   );
 
   beforeEach(() => {
@@ -45,10 +50,16 @@ describe('AuthService.register', () => {
       id: 'u-1',
       email: dto.email,
       fullName: dto.fullName,
+      emailVerified: false,
     });
     const saved = users.save.mock.calls[0][0];
     expect(saved.passwordHash).toMatch(/^scrypt\$/);
     expect(saved.passwordHash).not.toContain(dto.password);
+  });
+
+  it('manda el enlace de verificación sin esperar a que salga', async () => {
+    await service.register(dto);
+    expect(verification.sendInBackground).toHaveBeenCalledWith('u-1');
   });
 
   it('rechaza un correo ya registrado', async () => {
@@ -81,6 +92,7 @@ describe('AuthService.login', () => {
     users as unknown as Repository<User>,
     jwt,
     sessions as unknown as SessionsService,
+    verificationFake() as unknown as EmailVerificationService,
   );
   let stored: Partial<User>;
 

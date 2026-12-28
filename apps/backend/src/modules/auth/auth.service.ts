@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { isUniqueViolation } from '../../common/database-errors';
 import { User } from '../users/user.entity';
+import { EmailVerificationService } from './email-verification.service';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -19,6 +20,8 @@ export interface PublicUser {
   id: string;
   email: string;
   fullName: string;
+  /** Si ya confirmó que el correo es suyo. */
+  emailVerified: boolean;
 }
 
 export interface Session {
@@ -32,8 +35,13 @@ export interface Session {
 const BAD_CREDENTIALS = 'Correo o contraseña incorrectos';
 const EMAIL_TAKEN = 'Ya existe una cuenta con ese correo';
 
-export function toPublicUser({ id, email, fullName }: User): PublicUser {
-  return { id, email, fullName };
+export function toPublicUser({
+  id,
+  email,
+  fullName,
+  emailVerified,
+}: User): PublicUser {
+  return { id, email, fullName, emailVerified: emailVerified === true };
 }
 
 @Injectable()
@@ -42,6 +50,7 @@ export class AuthService {
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly jwt: JwtService,
     private readonly sessions: SessionsService,
+    private readonly verification: EmailVerificationService,
   ) {}
 
   /** Hash de relleno: un correo inexistente tarda lo mismo que uno real. */
@@ -53,7 +62,13 @@ export class AuthService {
   ): Promise<Session> {
     const user = await this.users.findOne({
       where: { email },
-      select: { id: true, email: true, fullName: true, passwordHash: true },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        emailVerified: true,
+        passwordHash: true,
+      },
     });
     const valid = await verifyPassword(
       password,
@@ -121,7 +136,9 @@ export class AuthService {
     });
 
     try {
-      return toPublicUser(await this.users.save(user));
+      const saved = await this.users.save(user);
+      this.verification.sendInBackground(saved.id);
+      return toPublicUser(saved);
     } catch (error) {
       // Dos registros simultáneos: el índice único tiene la última palabra.
       if (isUniqueViolation(error)) throw new ConflictException(EMAIL_TAKEN);
