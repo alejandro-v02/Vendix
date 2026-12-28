@@ -72,3 +72,27 @@ export function verificationEmail(
       `</div>`,
   };
 }
+
+/** Correo que invita a alguien a trabajar en un negocio. */
+export function invitationEmail(
+  inviterName: string,
+  businessName: string,
+  roleLabel: string,
+  url: string,
+  days: number,
+): Email {
+  return {
+    subject: `${inviterName} te invitó a ${businessName} en Vendix`,
+    text:
+      `${inviterName} te invitó a trabajar en «${businessName}» como ${roleLabel}.\n\n` +
+      `Crea tu cuenta (o inicia sesión) con este mismo correo y acepta la invitación desde este enlace (vale ${days} días):\n\n${url}\n\n` +
+      'Si no esperabas esta invitación, ignora este correo.\n\n— Vendix',
+    html:
+      `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#111">` +
+      `<h2 style="margin:0 0 16px">Te invitaron a ${escape(businessName)}</h2>` +
+      `<p>${escape(inviterName)} te invitó a trabajar como <b>${escape(roleLabel)}</b>.</p>` +
+      `<p style="margin:24px 0"><a href="${escape(url)}" style="background:#2f6bff;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700">Aceptar invitación</a></p>` +
+      `<p style="color:#555;font-size:13px">Usa este mismo correo para crear tu cuenta o iniciar sesión. El enlace vale ${days} días. Si no esperabas esta invitación, ignora este correo.</p>` +
+      `</div>`,
+  };
+}
