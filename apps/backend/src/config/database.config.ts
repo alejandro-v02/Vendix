@@ -5,6 +5,7 @@ import { BusinessMembership } from '../modules/businesses/business-membership.en
 import { EmailVerificationToken } from '../modules/auth/email-verification-token.entity';
 import { PasswordResetToken } from '../modules/auth/password-reset-token.entity';
 import { RefreshToken } from '../modules/auth/refresh-token.entity';
+import { Category } from '../modules/inventory/category.entity';
 import { User } from '../modules/users/user.entity';
 
 export const ENTITIES = [
@@ -15,6 +16,7 @@ export const ENTITIES = [
   PasswordResetToken,
   EmailVerificationToken,
   BusinessInvitation,
+  Category,
 ];
 
 /** Opciones únicas de conexión, compartidas por la app y la CLI de migraciones. */
