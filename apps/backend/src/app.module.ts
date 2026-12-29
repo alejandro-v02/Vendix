@@ -14,6 +14,7 @@ import { validateEnv } from './config/env.validation';
 import { buildRateLimits } from './config/rate-limit.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { BusinessesModule } from './modules/businesses/businesses.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 import { HealthController } from './modules/health/health.controller';
 
 @Module({
@@ -64,6 +65,7 @@ import { HealthController } from './modules/health/health.controller';
     }),
     AuthModule,
     BusinessesModule,
+    InventoryModule,
   ],
   controllers: [HealthController],
   providers: [
