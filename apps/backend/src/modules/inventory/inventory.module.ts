@@ -6,6 +6,8 @@ import { CategoriesController } from './categories.controller';
 import { CategoriesService } from './categories.service';
 import { Category } from './category.entity';
 import { Product } from './product.entity';
+import { ProductsController } from './products.controller';
+import { ProductsService } from './products.service';
 
 /** Catálogo del negocio: categorías y productos (luego variantes y movimientos de stock). */
 @Module({
@@ -14,7 +16,7 @@ import { Product } from './product.entity';
     BusinessesModule,
     TypeOrmModule.forFeature([Category, Product]),
   ],
-  controllers: [CategoriesController],
-  providers: [CategoriesService],
+  controllers: [CategoriesController, ProductsController],
+  providers: [CategoriesService, ProductsService],
 })
 export class InventoryModule {}
