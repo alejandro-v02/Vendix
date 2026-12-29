@@ -144,6 +144,31 @@ Reglas (`canAssignRole`): el OWNER es único e intocable; nadie cambia su propio
 | `GET /api/invitations/preview?token=` | Público: negocio, rol y quién invitó, para mostrarlo antes de iniciar sesión. |
 | `POST /api/invitations/accept` `{ token }` | Con sesión de la cuenta **del correo invitado** (403 si es otra). Crea la membresía con el rol invitado y marca el correo como confirmado. |
 
+## Categorías (`/api/categories`)
+
+Requieren sesión y `X-Business-Id`. Ver las categorías pide `inventory.view` (todos los roles); crear, renombrar y borrar pide `inventory.manage` (MANAGER, ADMIN y OWNER).
+
+| Ruta | Qué hace |
+|---|---|
+| `GET` | Lista ordenada por nombre: `id`, `name` y `productCount`. |
+| `POST` `{ name }` | Crea una categoría (hasta 80 caracteres; se recortan los espacios). 409 si ya existe ese nombre en el negocio, sin importar mayúsculas. |
+| `PATCH /:id` `{ name }` | Cambia el nombre (mismas reglas). |
+| `DELETE /:id` | Borra la categoría (204). Sus productos no se borran: quedan sin categoría. |
+
+## Productos (`/api/products`)
+
+Mismos permisos: ver con `inventory.view`, crear, editar y borrar con `inventory.manage`.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET ?page&limit&search&categoryId&active` | Página de productos ordenados por nombre: `{ items, total, page, limit, pages }`. `limit` va de 1 a 50 (12 por defecto); `search` busca en el nombre; `active=true\|false` filtra por estado. |
+| `GET /:id` | Un producto. |
+| `POST` | `{ name, price, description?, categoryId?, cost?, isActive? }`. `price` y `cost` son números ≥ 0 con hasta 2 decimales. 400 si la categoría no existe en el negocio. |
+| `PATCH /:id` | Cambia solo los campos enviados; `categoryId: null` quita la categoría. |
+| `DELETE /:id` | Borrado lógico (204). |
+
+El **costo** es sensible: `cost` solo aparece en las respuestas para quien tiene `costs.view` (MANAGER, ADMIN y OWNER), y enviarlo sin ese permiso responde 403. Un id de otro negocio responde 404, igual que uno que no existe.
+
 ## Permisos
 
 Una ruta protegida con `@RequirePermission` responde **403 "No tienes permiso para hacer esto"** si el rol de la persona en el negocio activo no tiene el permiso. La tabla de qué rol tiene cada permiso está en [ROLES.md](../ROLES.md).
