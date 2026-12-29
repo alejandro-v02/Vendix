@@ -59,3 +59,8 @@
 | 55 | El enlace de confirmación guarda el correo al que se envió | Si el correo de la cuenta cambia, el enlace viejo ya no confirma el nuevo |
 | 56 | Invitar a un correo sin cuenta crea una invitación en vez de fallar | Es lo que se espera de un equipo; el token por correo prueba que la persona controla ese buzón |
 | 57 | Aceptar una invitación exige la cuenta del mismo correo, y confirma ese correo | Un enlace reenviado a otra persona no le da acceso; abrirlo desde el buzón invitado ya prueba que es suyo |
+| 58 | El nombre de una categoría es único por negocio sin distinguir mayúsculas | «Bebidas» y «bebidas» son la misma para quien vende; el índice único cubre el caso exacto y el servicio, el de mayúsculas |
+| 59 | Borrar una categoría deja sus productos sin categoría | Perder el catálogo por ordenar mal sería peor que tener productos sin clasificar; el borrado es lógico, así que el nombre se puede reutilizar |
+| 60 | El costo de un producto solo se ve y se cambia con `costs.view` | El empleado necesita el precio para cobrar, no el margen; se responde 403 al intentar fijarlo en vez de ignorarlo en silencio |
+| 61 | El listado de productos se pagina, busca y filtra en el servidor (máximo 50 por página) | La tabla del panel no hace scroll y un negocio puede tener miles de productos: no se manda todo al navegador |
+| 62 | Una categoría de otro negocio responde 400 al crear o editar un producto | El catálogo de un negocio nunca debe quedar enlazado a datos de otro, ni siquiera por error del cliente |
