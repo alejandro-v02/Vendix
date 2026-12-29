@@ -10,7 +10,13 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiConflictResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard';
 import {
   type BusinessContext,
@@ -30,12 +36,17 @@ export class CategoriesController {
   constructor(private readonly categories: CategoriesService) {}
 
   @Get()
+  @ApiOperation({
+    summary: 'Categorías del negocio, con cuántos productos tiene cada una',
+  })
   @RequirePermission(Permission.InventoryView)
   list(@CurrentBusiness() business: BusinessContext) {
     return this.categories.list(business);
   }
 
   @Post()
+  @ApiOperation({ summary: 'Crea una categoría' })
+  @ApiConflictResponse({ description: 'Ya existe una con ese nombre' })
   @RequirePermission(Permission.InventoryManage)
   create(
     @CurrentBusiness() business: BusinessContext,
@@ -45,6 +56,11 @@ export class CategoriesController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Cambia el nombre de una categoría' })
+  @ApiConflictResponse({ description: 'Ya existe una con ese nombre' })
+  @ApiNotFoundResponse({
+    description: 'La categoría no existe en este negocio',
+  })
   @RequirePermission(Permission.InventoryManage)
   rename(
     @CurrentBusiness() business: BusinessContext,
@@ -55,6 +71,12 @@ export class CategoriesController {
   }
 
   @Delete(':id')
+  @ApiOperation({
+    summary: 'Borra una categoría; sus productos quedan sin categoría',
+  })
+  @ApiNotFoundResponse({
+    description: 'La categoría no existe en este negocio',
+  })
   @HttpCode(204)
   @RequirePermission(Permission.InventoryManage)
   remove(

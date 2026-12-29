@@ -48,4 +48,24 @@ describe('Documentación Swagger (e2e)', () => {
     expect(paths['/api/auth/refresh'].post.responses).toHaveProperty('401');
     expect(paths['/api/auth/logout'].post.responses).toHaveProperty('204');
   });
+
+  it('documenta el catálogo de inventario con sus errores', () => {
+    for (const [route, method] of [
+      ['/api/categories', 'get'],
+      ['/api/categories', 'post'],
+      ['/api/categories/{id}', 'patch'],
+      ['/api/categories/{id}', 'delete'],
+      ['/api/products', 'get'],
+      ['/api/products', 'post'],
+      ['/api/products/{id}', 'get'],
+      ['/api/products/{id}', 'patch'],
+      ['/api/products/{id}', 'delete'],
+    ]) {
+      const operation = paths[route]?.[method];
+      expect(operation).toBeDefined();
+      expect(operation.responses).toHaveProperty('403');
+    }
+    expect(paths['/api/categories'].post.responses).toHaveProperty('409');
+    expect(paths['/api/products/{id}'].get.responses).toHaveProperty('404');
+  });
 });

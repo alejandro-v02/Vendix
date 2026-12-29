@@ -11,7 +11,13 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard';
 import {
   type BusinessContext,
@@ -38,6 +44,9 @@ export class ProductsController {
   constructor(private readonly products: ProductsService) {}
 
   @Get()
+  @ApiOperation({
+    summary: 'Lista productos con paginación, búsqueda por nombre y filtros',
+  })
   @RequirePermission(Permission.InventoryView)
   list(
     @CurrentBusiness() business: BusinessContext,
@@ -47,6 +56,8 @@ export class ProductsController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Un producto' })
+  @ApiNotFoundResponse({ description: 'El producto no existe en este negocio' })
   @RequirePermission(Permission.InventoryView)
   get(
     @CurrentBusiness() business: BusinessContext,
@@ -56,6 +67,10 @@ export class ProductsController {
   }
 
   @Post()
+  @ApiOperation({ summary: 'Crea un producto' })
+  @ApiBadRequestResponse({
+    description: 'Datos no válidos o categoría inexistente',
+  })
   @RequirePermission(Permission.InventoryManage)
   create(
     @CurrentBusiness() business: BusinessContext,
@@ -65,6 +80,11 @@ export class ProductsController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Cambia solo los campos enviados' })
+  @ApiBadRequestResponse({
+    description: 'Datos no válidos o categoría inexistente',
+  })
+  @ApiNotFoundResponse({ description: 'El producto no existe en este negocio' })
   @RequirePermission(Permission.InventoryManage)
   update(
     @CurrentBusiness() business: BusinessContext,
@@ -75,6 +95,8 @@ export class ProductsController {
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Borra un producto (borrado lógico)' })
+  @ApiNotFoundResponse({ description: 'El producto no existe en este negocio' })
   @HttpCode(204)
   @RequirePermission(Permission.InventoryManage)
   remove(
