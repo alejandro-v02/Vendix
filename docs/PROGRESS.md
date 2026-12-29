@@ -147,6 +147,14 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Dos tablas nuevas con sus migraciones (probadas al revertir): `email_verification_tokens` y `business_invitations`.
 - Probado: 91 e2e y 76 unitarias del backend, 180 del frontend; recorrido real en el navegador: el dueño invita, la invitada abre el enlace, crea su cuenta, entra como Empleado con el correo ya confirmado, y reutilizar el enlace se rechaza.
 
+## Semana 4, día 1
+
+- Catálogo en la API: categorías (`/api/categories`: listar con cuántos productos tiene cada una, crear, renombrar y borrar) y productos (`/api/products`: listado paginado con búsqueda por nombre y filtros por categoría y estado, ver, crear, editar y borrar).
+- Todo va por `TenantRepository`: un id de otro negocio responde 404, y no se puede colgar un producto de una categoría ajena. Ver el catálogo pide `inventory.view` (todos los roles); cambiarlo, `inventory.manage`.
+- El costo solo se ve y se cambia con `costs.view`: el empleado ve el precio pero no el costo, y intentar fijarlo responde 403.
+- Dos tablas nuevas, `categories` y `products`, con sus migraciones (probadas al aplicar, revertir y volver a aplicar). Swagger documenta las rutas y sus errores.
+- Probado: 90 unitarias y 114 e2e del backend (23 nuevas: permisos por rol, nombres repetidos, validaciones, paginación y aislamiento entre dos negocios); lint y build limpios. Sin cambios en el frontend todavía.
+
 ## Pendiente para la Fase 2
 
 - Despliegue y backups (Fase 7).

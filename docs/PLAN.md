@@ -38,6 +38,18 @@
 | 8 | Correo y recuperación de contraseña | Hecho |
 | 9 | Confirmación del correo e invitaciones por correo | Hecho |
 
+## Semanas 4 y 5
+
+| Día | Trabajo | Estado |
+|---|---|---|
+| 1 | Categorías y productos en la API | Hecho |
+| 2 | Variantes, SKU y código de barras únicos, costos con permiso | Pendiente |
+| 3 | Movimientos de inventario: el stock es la suma de movimientos | Pendiente |
+| 4 | Alertas de stock bajo y búsqueda con filtros en el servidor | Pendiente |
+| 5 | Inventario en el frontend con la API real | Pendiente |
+| 6 | Crear y editar productos y movimientos desde el panel | Pendiente |
+| 7 | Importar productos desde CSV y cierre de la fase | Pendiente |
+
 ## Reglas
 
 - No se avanza de fase con errores pendientes.
