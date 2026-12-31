@@ -7,6 +7,7 @@ import { PasswordResetToken } from '../modules/auth/password-reset-token.entity'
 import { RefreshToken } from '../modules/auth/refresh-token.entity';
 import { Category } from '../modules/inventory/category.entity';
 import { Product } from '../modules/inventory/product.entity';
+import { ProductVariant } from '../modules/inventory/product-variant.entity';
 import { User } from '../modules/users/user.entity';
 
 export const ENTITIES = [
@@ -19,6 +20,7 @@ export const ENTITIES = [
   BusinessInvitation,
   Category,
   Product,
+  ProductVariant,
 ];
 
 /** Opciones únicas de conexión, compartidas por la app y la CLI de migraciones. */
