@@ -163,11 +163,27 @@ Mismos permisos: ver con `inventory.view`, crear, editar y borrar con `inventory
 |---|---|
 | `GET ?page&limit&search&categoryId&active` | Página de productos ordenados por nombre: `{ items, total, page, limit, pages }`. `limit` va de 1 a 50 (12 por defecto); `search` busca en el nombre; `active=true\|false` filtra por estado. |
 | `GET /:id` | Un producto. |
-| `POST` | `{ name, price, description?, categoryId?, cost?, isActive? }`. `price` y `cost` son números ≥ 0 con hasta 2 decimales. 400 si la categoría no existe en el negocio. |
+| `POST` | `{ name, price, description?, categoryId?, cost?, isActive? }`. `price` y `cost` son números ≥ 0 con hasta 2 decimales. Crea en la misma transacción una variante `Único`; la respuesta incluye `variants`. 400 si la categoría no existe en el negocio. |
 | `PATCH /:id` | Cambia solo los campos enviados; `categoryId: null` quita la categoría. |
 | `DELETE /:id` | Borrado lógico (204). |
 
 El **costo** es sensible: `cost` solo aparece en las respuestas para quien tiene `costs.view` (MANAGER, ADMIN y OWNER), y enviarlo sin ese permiso responde 403. Un id de otro negocio responde 404, igual que uno que no existe.
+
+Los listados y el detalle de productos incluyen sus variantes en `variants`. Cada una informa `id`, `productId`, `name`, `sku`, `barcode`, `price`, `effectivePrice`, `minStock` e `isActive`; `effectivePrice` es el precio propio o, si es nulo, el del producto. `effectiveCost` solo aparece con `costs.view` y usa la misma regla de herencia.
+
+## Variantes (`/api/products/:productId/variants`)
+
+Requieren sesión y `X-Business-Id`. Listar requiere `inventory.view`; crear, editar y borrar requiere `inventory.manage`.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/products/:productId/variants` | Lista las variantes del producto, ordenadas por creación. Un producto ajeno o inexistente responde 404. |
+| `POST /api/products/:productId/variants` | Crea `{ name, sku?, barcode?, price?, cost?, minStock?, isActive? }`. Nombre hasta 100 caracteres, SKU hasta 60, código de barras hasta 64; precios y costos admiten hasta 2 decimales, y `minStock` es entero ≥ 0. |
+| `PATCH /api/products/:productId/variants/:id` | Cambia solo los campos enviados. Enviar `price: null`, `cost: null`, `sku: null` o `barcode: null` elimina el valor propio; precio y costo vuelven a heredarse cuando corresponda. |
+| `DELETE /api/products/:productId/variants/:id` | Borrado lógico (204). Responde 409 si es la última variante del producto. |
+| `GET /api/variants/lookup?code=` | Busca el SKU o código de barras exactos dentro del negocio activo. Para SKU se quitan espacios y no se distinguen mayúsculas; 404 si no existe. |
+
+El SKU se guarda en mayúsculas y sin espacios. SKU y código de barras son únicos por negocio entre variantes no borradas, pero pueden repetirse en negocios distintos. Un duplicado en el mismo negocio responde 409. En la respuesta de lookup también viene `productName`. El costo efectivo nunca se entrega ni se puede cambiar sin `costs.view`; intentarlo responde 403.
 
 ## Permisos
 

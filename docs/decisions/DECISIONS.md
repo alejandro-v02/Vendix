@@ -64,3 +64,6 @@
 | 60 | El costo de un producto solo se ve y se cambia con `costs.view` | El empleado necesita el precio para cobrar, no el margen; se responde 403 al intentar fijarlo en vez de ignorarlo en silencio |
 | 61 | El listado de productos se pagina, busca y filtra en el servidor (máximo 50 por página) | La tabla del panel no hace scroll y un negocio puede tener miles de productos: no se manda todo al navegador |
 | 62 | Una categoría de otro negocio responde 400 al crear o editar un producto | El catálogo de un negocio nunca debe quedar enlazado a datos de otro, ni siquiera por error del cliente |
+| 63 | Todo producto tiene una variante; si no se envían variantes se crea `Único` en la misma transacción | Inventario y ventas deben apuntar siempre a una presentación vendible; productos existentes reciben esa variante mediante una migración de relleno |
+| 64 | SKU y código de barras son únicos por negocio entre variantes no borradas; el SKU se normaliza en mayúsculas y sin espacios | Evita códigos duplicados en el mismo catálogo, permite reutilizarlos después del borrado y mantiene iguales `abc 1` y `ABC1` |
+| 65 | Precio y costo de variante son opcionales y heredan los del producto; el costo efectivo requiere `costs.view` | Permite precios por talla o color sin duplicar valores y mantiene la información de costos restringida |

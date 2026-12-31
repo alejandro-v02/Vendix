@@ -155,6 +155,14 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Dos tablas nuevas, `categories` y `products`, con sus migraciones (probadas al aplicar, revertir y volver a aplicar). Swagger documenta las rutas y sus errores.
 - Probado: 90 unitarias y 114 e2e del backend (23 nuevas: permisos por rol, nombres repetidos, validaciones, paginación y aislamiento entre dos negocios); lint y build limpios. Sin cambios en el frontend todavía.
 
+## Semana 4, día 2 — implementación en verificación
+
+- Entidad y migraciones nuevas para `product_variants`, incluidos índices parciales por negocio y variante `Único` para productos existentes. Ninguna migración ya publicada se modificó.
+- API de variantes: crear, editar, borrar sin permitir eliminar la última, listar y buscar por SKU/código; SKU normalizado y costos sujetos a `costs.view`. Cada producto nuevo crea `Único` junto con el producto en una transacción; listados y detalle incluyen precios efectivos y costos visibles solo con permiso.
+- Se añadieron pruebas unitarias, pruebas e2e de operaciones y aislamiento entre negocios, y cobertura Swagger.
+- Verificado hasta ahora: 103 pruebas unitarias en 19 suites, lint de `src` y `test` (excluyendo migraciones), `tsc --noEmit` y build del backend, todo en verde. La suite e2e y la aplicación/reversión de migraciones siguen pendientes: PostgreSQL no responde en `localhost:5432` y Docker Desktop no está disponible en este entorno. La generación automática de la primera migración tampoco pudo conectarse; por eso las dos migraciones nuevas se escribieron y revisaron sin alterar las anteriores.
+- El día no se marca como terminado ni se sube hasta que las migraciones y e2e pasen con PostgreSQL disponible.
+
 ## Pendiente para la Fase 2
 
 - Despliegue y backups (Fase 7).
