@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import {
   DeepPartial,
   FindManyOptions,
+  FindOneOptions,
   FindOptionsWhere,
   Repository,
 } from 'typeorm';
@@ -41,9 +42,10 @@ export class TenantRepository<T extends TenantEntity> {
     });
   }
 
-  findById(id: string): Promise<T | null> {
+  findById(id: string, lock?: FindOneOptions<T>['lock']): Promise<T | null> {
     return this.repository.findOne({
       where: this.scope({ id } as FindOptionsWhere<T>),
+      ...(lock ? { lock } : {}),
     });
   }
 

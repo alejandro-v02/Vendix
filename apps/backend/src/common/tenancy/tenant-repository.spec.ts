@@ -48,6 +48,15 @@ describe('TenantRepository', () => {
     });
   });
 
+  it('puede bloquear una fila sin quitar el filtro de negocio', async () => {
+    const { repo, scoped } = setup();
+    await scoped.findById('abc', { mode: 'pessimistic_write' });
+    expect(repo.findOne).toHaveBeenCalledWith({
+      where: { id: 'abc', businessId: BUSINESS },
+      lock: { mode: 'pessimistic_write' },
+    });
+  });
+
   it('un filtro del llamador no puede cambiar el negocio', async () => {
     const { repo, scoped } = setup();
     await scoped.find({ where: { businessId: OTHER } });

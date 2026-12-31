@@ -165,3 +165,12 @@ export class UpdateProductVariantDto {
   @IsBoolean({ message: 'El estado debe ser verdadero o falso' })
   isActive?: boolean;
 }
+
+export class LookupVariantQuery {
+  @ApiProperty({ example: 'CAM-ROJ-M', maxLength: 64 })
+  @Transform(optionalText)
+  @IsString({ message: 'El código debe ser texto' })
+  @IsNotEmpty({ message: 'Escribe el SKU o código de barras' })
+  @MaxLength(64, { message: 'El código no puede pasar de 64 caracteres' })
+  code!: string;
+}
