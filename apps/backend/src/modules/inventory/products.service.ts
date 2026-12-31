@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, Repository } from 'typeorm';
+import { DataSource, ILike, Repository } from 'typeorm';
 import { TenantRepository } from '../../common/tenancy/tenant-repository';
 import { BusinessContext } from '../businesses/business-context';
 import { can, Permission } from '../businesses/permissions';
@@ -15,7 +15,13 @@ import {
   ListProductsQuery,
   UpdateProductDto,
 } from './dto/product.dto';
+import { ProductVariant } from './product-variant.entity';
+import {
+  ProductVariantView,
+  toProductVariantView,
+} from './product-variant.view';
 import { Product } from './product.entity';
+import { ProductVariantsService } from './product-variants.service';
 
 /** Un producto tal como lo ve quien pregunta: el costo solo llega a quien puede verlo. */
 export interface ProductView {
@@ -28,6 +34,7 @@ export interface ProductView {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+  variants: ProductVariantView[];
 }
 
 export interface ProductPage {
@@ -49,13 +56,19 @@ export class ProductsService {
     private readonly products: Repository<Product>,
     @InjectRepository(Category)
     private readonly categories: Repository<Category>,
+    private readonly productVariants: ProductVariantsService,
+    private readonly dataSource: DataSource,
   ) {}
 
   private scoped(context: BusinessContext) {
     return new TenantRepository(this.products, context.businessId);
   }
 
-  private view(context: BusinessContext, p: Product): ProductView {
+  private view(
+    context: BusinessContext,
+    p: Product,
+    variants: ProductVariantView[],
+  ): ProductView {
     const view: ProductView = {
       id: p.id,
       name: p.name,
@@ -65,6 +78,7 @@ export class ProductsService {
       isActive: p.isActive,
       createdAt: p.createdAt,
       updatedAt: p.updatedAt,
+      variants,
     };
     if (can(context.role, Permission.CostsView)) view.cost = p.cost;
     return view;
@@ -88,8 +102,9 @@ export class ProductsService {
       skip: (page - 1) * limit,
       take: limit,
     });
+    const variants = await this.productVariants.listForProducts(context, rows);
     return {
-      items: rows.map((p) => this.view(context, p)),
+      items: rows.map((p) => this.view(context, p, variants.get(p.id) ?? [])),
       total,
       page,
       limit,
@@ -100,7 +115,10 @@ export class ProductsService {
   async get(context: BusinessContext, id: string): Promise<ProductView> {
     const product = await this.scoped(context).findById(id);
     if (!product) throw new NotFoundException(NOT_FOUND);
-    return this.view(context, product);
+    const variants = await this.productVariants.listForProducts(context, [
+      product,
+    ]);
+    return this.view(context, product, variants.get(product.id) ?? []);
   }
 
   async create(
@@ -109,18 +127,44 @@ export class ProductsService {
   ): Promise<ProductView> {
     this.assertCanSetCost(context, dto.cost);
     await this.assertCategory(context, dto.categoryId);
-    const repo = this.scoped(context);
-    const saved = await repo.save(
-      repo.create({
-        name: dto.name,
-        description: dto.description ?? null,
-        categoryId: dto.categoryId ?? null,
-        price: dto.price,
-        cost: dto.cost ?? 0,
-        isActive: dto.isActive ?? true,
-      }),
+    const { product, variant } = await this.dataSource.transaction(
+      async (manager) => {
+        const products = new TenantRepository(
+          manager.getRepository(Product),
+          context.businessId,
+        );
+        const variants = new TenantRepository(
+          manager.getRepository(ProductVariant),
+          context.businessId,
+        );
+        const savedProduct = await products.save(
+          products.create({
+            name: dto.name,
+            description: dto.description ?? null,
+            categoryId: dto.categoryId ?? null,
+            price: dto.price,
+            cost: dto.cost ?? 0,
+            isActive: dto.isActive ?? true,
+          }),
+        );
+        const savedVariant = await variants.save(
+          variants.create({
+            productId: savedProduct.id,
+            name: 'Único',
+            sku: null,
+            barcode: null,
+            price: null,
+            cost: null,
+            minStock: 0,
+            isActive: true,
+          }),
+        );
+        return { product: savedProduct, variant: savedVariant };
+      },
     );
-    return this.view(context, saved);
+    return this.view(context, product, [
+      toProductVariantView(context, variant, product),
+    ]);
   }
 
   async update(
@@ -141,7 +185,11 @@ export class ProductsService {
     if (dto.price !== undefined) product.price = dto.price;
     if (dto.cost !== undefined) product.cost = dto.cost;
     if (dto.isActive !== undefined) product.isActive = dto.isActive;
-    return this.view(context, await repo.save(product));
+    const saved = await repo.save(product);
+    const variants = await this.productVariants.listForProducts(context, [
+      saved,
+    ]);
+    return this.view(context, saved, variants.get(saved.id) ?? []);
   }
 
   async remove(context: BusinessContext, id: string): Promise<void> {

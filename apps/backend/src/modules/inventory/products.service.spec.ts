@@ -3,11 +3,15 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { BusinessContext } from '../businesses/business-context';
 import { BusinessRole } from '../businesses/business-membership.entity';
 import { Category } from './category.entity';
+import { ProductVariant } from './product-variant.entity';
 import { Product } from './product.entity';
 import { ProductsService } from './products.service';
+import { ProductVariantView } from './product-variant.view';
+import { ProductVariantsService } from './product-variants.service';
 
 const BUSINESS = '11111111-1111-4111-8111-111111111111';
 const owner = { businessId: BUSINESS, role: BusinessRole.OWNER };
@@ -27,6 +31,22 @@ const row = (extra: Partial<Product> = {}) => ({
   ...extra,
 });
 
+const variant = (extra: Partial<ProductVariant> = {}) => ({
+  id: 'v1',
+  businessId: BUSINESS,
+  productId: 'p1',
+  name: 'Único',
+  sku: null,
+  barcode: null,
+  price: null,
+  cost: null,
+  minStock: 0,
+  isActive: true,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...extra,
+});
+
 function setup() {
   const products = {
     findAndCount: jest.fn().mockResolvedValue([[row()], 1]),
@@ -35,12 +55,45 @@ function setup() {
     save: jest.fn((p: Product) => Promise.resolve({ ...row(), ...p })),
     softDelete: jest.fn().mockResolvedValue({ affected: 1 }),
   };
+  const variants = {
+    create: jest.fn((data: object) => data),
+    save: jest.fn((value: ProductVariant) =>
+      Promise.resolve({ ...variant(), ...value }),
+    ),
+  };
   const categories = { findOne: jest.fn().mockResolvedValue(null) };
+  const manager = {
+    getRepository: jest.fn((entity: typeof Product | typeof ProductVariant) =>
+      entity === Product ? products : variants,
+    ),
+  };
+  const dataSource = {
+    transaction: jest.fn(
+      (run: (transactionManager: typeof manager) => Promise<unknown>) =>
+        run(manager),
+    ),
+  };
+  const productVariants = {
+    listForProducts: jest.fn((_context: BusinessContext, rows: Product[]) =>
+      Promise.resolve(
+        new Map<string, ProductVariantView[]>(rows.map((p) => [p.id, []])),
+      ),
+    ),
+  };
   const service = new ProductsService(
     products as unknown as Repository<Product>,
     categories as unknown as Repository<Category>,
+    productVariants as unknown as ProductVariantsService,
+    dataSource as unknown as DataSource,
   );
-  return { products, categories, service };
+  return {
+    products,
+    variants,
+    categories,
+    productVariants,
+    dataSource,
+    service,
+  };
 }
 
 describe('ProductsService', () => {
@@ -93,9 +146,12 @@ describe('ProductsService', () => {
     expect(products.save).not.toHaveBeenCalled();
   });
 
-  it('crea con los valores por defecto', async () => {
-    const { products, service } = setup();
-    await service.create(owner, { name: 'Agua', price: 1000 });
+  it('crea el producto y su variante Único en la misma transacción', async () => {
+    const { products, variants, dataSource, service } = setup();
+    const created = await service.create(owner, {
+      name: 'Agua',
+      price: 1000,
+    });
     expect(products.save).toHaveBeenCalledWith(
       expect.objectContaining({
         businessId: BUSINESS,
@@ -104,6 +160,70 @@ describe('ProductsService', () => {
         categoryId: null,
       }),
     );
+    expect(variants.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        businessId: BUSINESS,
+        productId: 'p1',
+        name: 'Único',
+        sku: null,
+        barcode: null,
+        price: null,
+        cost: null,
+        minStock: 0,
+      }),
+    );
+    expect(dataSource.transaction).toHaveBeenCalledTimes(1);
+    expect(created.variants).toHaveLength(1);
+    expect(created.variants[0].effectivePrice).toBe(1000);
+  });
+
+  it('devuelve el costo efectivo de variante solo con permiso', async () => {
+    const { productVariants, service } = setup();
+    const dates = { createdAt: new Date(), updatedAt: new Date() };
+    const visibleVariant: ProductVariantView = {
+      id: 'v1',
+      productId: 'p1',
+      name: 'Único',
+      sku: null,
+      barcode: null,
+      price: 3000,
+      effectivePrice: 3000,
+      effectiveCost: 1900,
+      minStock: 0,
+      isActive: true,
+      ...dates,
+    };
+    const hiddenVariant: ProductVariantView = {
+      id: 'v1',
+      productId: 'p1',
+      name: 'Único',
+      sku: null,
+      barcode: null,
+      price: 3000,
+      effectivePrice: 3000,
+      minStock: 0,
+      isActive: true,
+      ...dates,
+    };
+    productVariants.listForProducts
+      .mockResolvedValueOnce(new Map([['p1', [visibleVariant]]]))
+      .mockResolvedValueOnce(new Map([['p1', [hiddenVariant]]]));
+    const visible = await service.get(owner, 'p1');
+    expect(visible.variants[0]).toMatchObject({
+      effectivePrice: 3000,
+      effectiveCost: 1900,
+    });
+    const hidden = await service.get(employee, 'p1');
+    expect('effectiveCost' in hidden.variants[0]).toBe(false);
+  });
+
+  it('si falla la variante, la creación transaccional falla', async () => {
+    const { variants, dataSource, service } = setup();
+    variants.save.mockRejectedValue(new Error('fallo de variante'));
+    await expect(
+      service.create(owner, { name: 'Agua', price: 1000 }),
+    ).rejects.toThrow('fallo de variante');
+    expect(dataSource.transaction).toHaveBeenCalledTimes(1);
   });
 
   it('rechaza una categoría que no es de este negocio', async () => {
