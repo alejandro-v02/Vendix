@@ -91,9 +91,8 @@ export class ProductsService {
     const page = query.page ?? 1;
     const limit = query.limit ?? DEFAULT_LIMIT;
     const search = query.search?.replace(/[\\%_]/g, '\\$&');
-    const [rows, total] = await this.products.findAndCount({
+    const [rows, total] = await this.scoped(context).findAndCount({
       where: {
-        businessId: context.businessId,
         ...(search ? { name: ILike(`%${search}%`) } : {}),
         ...(query.categoryId ? { categoryId: query.categoryId } : {}),
         ...(query.active === undefined ? {} : { isActive: query.active }),

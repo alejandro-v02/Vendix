@@ -11,6 +11,7 @@ const OTHER = '22222222-2222-4222-8222-222222222222';
 function setup() {
   const repo = {
     find: jest.fn().mockResolvedValue([]),
+    findAndCount: jest.fn().mockResolvedValue([[], 0]),
     findOne: jest.fn().mockResolvedValue(null),
     count: jest.fn().mockResolvedValue(0),
     create: jest.fn((data: object) => data),
@@ -61,6 +62,18 @@ describe('TenantRepository', () => {
     const { repo, scoped } = setup();
     await scoped.find({ where: { businessId: OTHER } });
     expect(repo.find).toHaveBeenCalledWith({ where: { businessId: BUSINESS } });
+  });
+
+  it('pagina y cuenta sin permitir reemplazar el negocio', async () => {
+    const { repo, scoped } = setup();
+    await scoped.findAndCount({
+      where: { businessId: OTHER },
+      take: 10,
+    });
+    expect(repo.findAndCount).toHaveBeenCalledWith({
+      where: { businessId: BUSINESS },
+      take: 10,
+    });
   });
 
   it('lo que crea queda con el negocio, aunque venga otro', () => {

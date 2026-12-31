@@ -42,6 +42,13 @@ export class TenantRepository<T extends TenantEntity> {
     });
   }
 
+  findAndCount(options: ScopedFindOptions<T> = {}): Promise<[T[], number]> {
+    return this.repository.findAndCount({
+      ...options,
+      where: this.scope(options.where),
+    });
+  }
+
   findById(id: string, lock?: FindOneOptions<T>['lock']): Promise<T | null> {
     return this.repository.findOne({
       where: this.scope({ id } as FindOptionsWhere<T>),
