@@ -68,4 +68,25 @@ describe('Documentación Swagger (e2e)', () => {
     expect(paths['/api/categories'].post.responses).toHaveProperty('409');
     expect(paths['/api/products/{id}'].get.responses).toHaveProperty('404');
   });
+
+  it('documenta las rutas de variantes y sus errores', () => {
+    for (const [route, method] of [
+      ['/api/products/{productId}/variants', 'get'],
+      ['/api/products/{productId}/variants', 'post'],
+      ['/api/products/{productId}/variants/{id}', 'patch'],
+      ['/api/products/{productId}/variants/{id}', 'delete'],
+      ['/api/variants/lookup', 'get'],
+    ]) {
+      const operation = paths[route]?.[method];
+      expect(operation).toBeDefined();
+      expect(operation.responses).toHaveProperty('403');
+    }
+    expect(
+      paths['/api/products/{productId}/variants'].post.responses,
+    ).toHaveProperty('409');
+    expect(
+      paths['/api/products/{productId}/variants/{id}'].delete.responses,
+    ).toHaveProperty('409');
+    expect(paths['/api/variants/lookup'].get.responses).toHaveProperty('404');
+  });
 });
