@@ -52,10 +52,16 @@ export class ProductVariant extends TenantEntity {
   isActive!: boolean;
 
   @ManyToOne(() => Business, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'business_id' })
+  @JoinColumn({
+    name: 'business_id',
+    foreignKeyConstraintName: 'fk_product_variants_business',
+  })
   business?: Business;
 
   @ManyToOne(() => Product, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'product_id' })
+  @JoinColumn({
+    name: 'product_id',
+    foreignKeyConstraintName: 'fk_product_variants_product',
+  })
   product?: Product;
 }
