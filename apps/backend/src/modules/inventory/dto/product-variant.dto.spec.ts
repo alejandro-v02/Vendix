@@ -50,4 +50,20 @@ describe('DTO de variantes de producto', () => {
 
     expect(validateSync(dto).length).toBeGreaterThanOrEqual(6);
   });
+
+  it('acepta un stock inicial entero y rechaza valores negativos o fraccionarios', () => {
+    const valid = plainToInstance(CreateProductVariantDto, {
+      name: 'S',
+      initialStock: 8,
+    });
+    expect(validateSync(valid)).toHaveLength(0);
+
+    for (const initialStock of [-1, 1.5]) {
+      const invalid = plainToInstance(CreateProductVariantDto, {
+        name: 'S',
+        initialStock,
+      });
+      expect(validateSync(invalid).length).toBeGreaterThan(0);
+    }
+  });
 });
