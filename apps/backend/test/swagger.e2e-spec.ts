@@ -89,4 +89,22 @@ describe('Documentación Swagger (e2e)', () => {
     ).toHaveProperty('409');
     expect(paths['/api/variants/lookup'].get.responses).toHaveProperty('404');
   });
+
+  it('documenta movimientos, historial y stock con sus errores', () => {
+    for (const [route, method] of [
+      ['/api/inventory/movements', 'post'],
+      ['/api/inventory/movements', 'get'],
+      ['/api/inventory/stock', 'get'],
+    ]) {
+      const operation = paths[route]?.[method];
+      expect(operation).toBeDefined();
+      expect(operation.responses).toHaveProperty('403');
+    }
+    expect(paths['/api/inventory/movements'].post.responses).toHaveProperty(
+      '409',
+    );
+    expect(paths['/api/inventory/movements'].post.responses).toHaveProperty(
+      '404',
+    );
+  });
 });
