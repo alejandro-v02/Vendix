@@ -19,7 +19,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AuthGuard } from '../auth/auth.guard';
+import { AuthGuard, CurrentUserId } from '../auth/auth.guard';
 import {
   type BusinessContext,
   CurrentBusiness,
@@ -66,10 +66,11 @@ export class ProductVariantsController {
   @RequirePermission(Permission.InventoryManage)
   create(
     @CurrentBusiness() business: BusinessContext,
+    @CurrentUserId() userId: string,
     @Param('productId', ParseUUIDPipe) productId: string,
     @Body() dto: CreateProductVariantDto,
   ) {
-    return this.variants.create(business, productId, dto);
+    return this.variants.create(business, userId, productId, dto);
   }
 
   @Patch(':id')

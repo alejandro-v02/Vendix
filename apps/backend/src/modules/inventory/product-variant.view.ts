@@ -12,6 +12,7 @@ export interface ProductVariantView {
   price: number | null;
   effectivePrice: number;
   effectiveCost?: number;
+  stock: number;
   minStock: number;
   isActive: boolean;
   createdAt: Date;
@@ -22,6 +23,7 @@ export function toProductVariantView(
   context: BusinessContext,
   variant: ProductVariant,
   product: Product,
+  stock = 0,
 ): ProductVariantView {
   const view: ProductVariantView = {
     id: variant.id,
@@ -31,6 +33,7 @@ export function toProductVariantView(
     barcode: variant.barcode,
     price: variant.price,
     effectivePrice: variant.price ?? product.price,
+    stock,
     minStock: variant.minStock,
     isActive: variant.isActive,
     createdAt: variant.createdAt,

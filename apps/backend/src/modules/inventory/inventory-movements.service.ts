@@ -153,19 +153,19 @@ export class InventoryMovementsService {
       .innerJoinAndSelect(
         'movement.variant',
         'variant',
-        'variant.business_id = movement.business_id AND variant.deleted_at IS NULL',
+        'variant.business_id = movement.business_id',
       )
       .innerJoinAndSelect(
         'variant.product',
         'product',
-        'product.business_id = variant.business_id AND product.deleted_at IS NULL',
+        'product.business_id = variant.business_id',
       )
       .leftJoinAndSelect('movement.user', 'actor')
       .where('movement.business_id = :businessId', {
         businessId: context.businessId,
       })
       .andWhere('movement.deleted_at IS NULL')
-      .orderBy('movement.created_at', 'DESC')
+      .orderBy('movement.createdAt', 'DESC')
       .addOrderBy('movement.id', 'DESC')
       .skip((page - 1) * limit)
       .take(limit);

@@ -16,6 +16,8 @@ import {
   UpdateProductDto,
 } from './dto/product.dto';
 import { ProductVariant } from './product-variant.entity';
+import { InventoryMovementType } from './inventory-movement.entity';
+import { InventoryMovementsService } from './inventory-movements.service';
 import {
   ProductVariantView,
   toProductVariantView,
@@ -35,6 +37,7 @@ export interface ProductView {
   createdAt: Date;
   updatedAt: Date;
   variants: ProductVariantView[];
+  stock: number;
 }
 
 export interface ProductPage {
@@ -57,6 +60,7 @@ export class ProductsService {
     @InjectRepository(Category)
     private readonly categories: Repository<Category>,
     private readonly productVariants: ProductVariantsService,
+    private readonly movements: InventoryMovementsService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -79,6 +83,7 @@ export class ProductsService {
       createdAt: p.createdAt,
       updatedAt: p.updatedAt,
       variants,
+      stock: variants.reduce((total, variant) => total + variant.stock, 0),
     };
     if (can(context.role, Permission.CostsView)) view.cost = p.cost;
     return view;
@@ -122,6 +127,7 @@ export class ProductsService {
 
   async create(
     context: BusinessContext,
+    userId: string,
     dto: CreateProductDto,
   ): Promise<ProductView> {
     this.assertCanSetCost(context, dto.cost);
@@ -158,11 +164,18 @@ export class ProductsService {
             isActive: true,
           }),
         );
+        if ((dto.initialStock ?? 0) > 0) {
+          await this.movements.recordWithManager(manager, context, userId, {
+            variantId: savedVariant.id,
+            type: InventoryMovementType.INITIAL,
+            quantity: dto.initialStock ?? 0,
+          });
+        }
         return { product: savedProduct, variant: savedVariant };
       },
     );
     return this.view(context, product, [
-      toProductVariantView(context, variant, product),
+      toProductVariantView(context, variant, product, dto.initialStock ?? 0),
     ]);
   }
 

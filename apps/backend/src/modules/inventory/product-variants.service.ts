@@ -10,6 +10,7 @@ import { isUniqueViolation } from '../../common/database-errors';
 import { TenantRepository } from '../../common/tenancy/tenant-repository';
 import { BusinessContext } from '../businesses/business-context';
 import { can, Permission } from '../businesses/permissions';
+import { InventoryMovementType } from './inventory-movement.entity';
 import {
   CreateProductVariantDto,
   UpdateProductVariantDto,
@@ -20,6 +21,7 @@ import {
   toProductVariantView,
 } from './product-variant.view';
 import { Product } from './product.entity';
+import { InventoryMovementsService } from './inventory-movements.service';
 
 const PRODUCT_NOT_FOUND = 'Producto no encontrado';
 const VARIANT_NOT_FOUND = 'Variante no encontrada';
@@ -38,6 +40,7 @@ export class ProductVariantsService {
     @InjectRepository(Product)
     private readonly products: Repository<Product>,
     private readonly dataSource: DataSource,
+    private readonly movements: InventoryMovementsService,
   ) {}
 
   private variantRepo(context: BusinessContext) {
@@ -74,38 +77,79 @@ export class ProductVariantsService {
     const productsById = new Map(
       products.map((product) => [product.id, product]),
     );
+    const stocks = await this.movements.stocksForVariants(
+      context,
+      variants.map((variant) => variant.id),
+    );
     for (const variant of variants) {
       const product = productsById.get(variant.productId);
       if (!product) continue;
       grouped
         .get(product.id)
-        ?.push(toProductVariantView(context, variant, product));
+        ?.push(
+          toProductVariantView(
+            context,
+            variant,
+            product,
+            stocks.get(variant.id) ?? 0,
+          ),
+        );
     }
     return grouped;
   }
 
   async create(
     context: BusinessContext,
+    userId: string,
     productId: string,
     dto: CreateProductVariantDto,
   ): Promise<ProductVariantView> {
     this.assertCanSetCost(context, dto.cost);
-    const product = await this.productRepo(context).findById(productId);
-    if (!product) throw new NotFoundException(PRODUCT_NOT_FOUND);
 
-    const repo = this.variantRepo(context);
-    const variant = repo.create({
-      productId,
-      name: dto.name,
-      sku: dto.sku ?? null,
-      barcode: dto.barcode ?? null,
-      price: dto.price ?? null,
-      cost: dto.cost ?? null,
-      minStock: dto.minStock ?? 0,
-      isActive: dto.isActive ?? true,
-    });
     try {
-      return toProductVariantView(context, await repo.save(variant), product);
+      const { variant, product } = await this.dataSource.transaction(
+        async (manager) => {
+          const products = new TenantRepository(
+            manager.getRepository(Product),
+            context.businessId,
+          );
+          const product = await products.findById(productId, {
+            mode: 'pessimistic_write',
+          });
+          if (!product) throw new NotFoundException(PRODUCT_NOT_FOUND);
+
+          const repo = new TenantRepository(
+            manager.getRepository(ProductVariant),
+            context.businessId,
+          );
+          const saved = await repo.save(
+            repo.create({
+              productId,
+              name: dto.name,
+              sku: dto.sku ?? null,
+              barcode: dto.barcode ?? null,
+              price: dto.price ?? null,
+              cost: dto.cost ?? null,
+              minStock: dto.minStock ?? 0,
+              isActive: dto.isActive ?? true,
+            }),
+          );
+          if ((dto.initialStock ?? 0) > 0) {
+            await this.movements.recordWithManager(manager, context, userId, {
+              variantId: saved.id,
+              type: InventoryMovementType.INITIAL,
+              quantity: dto.initialStock ?? 0,
+            });
+          }
+          return { variant: saved, product };
+        },
+      );
+      return toProductVariantView(
+        context,
+        variant,
+        product,
+        dto.initialStock ?? 0,
+      );
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException(DUPLICATE_CODE);
@@ -137,7 +181,16 @@ export class ProductVariantsService {
     if (dto.minStock !== undefined) variant.minStock = dto.minStock;
     if (dto.isActive !== undefined) variant.isActive = dto.isActive;
     try {
-      return toProductVariantView(context, await repo.save(variant), product);
+      const saved = await repo.save(variant);
+      const stocks = await this.movements.stocksForVariants(context, [
+        saved.id,
+      ]);
+      return toProductVariantView(
+        context,
+        saved,
+        product,
+        stocks.get(saved.id) ?? 0,
+      );
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException(DUPLICATE_CODE);
@@ -202,8 +255,16 @@ export class ProductVariantsService {
 
     const product = await this.productRepo(context).findById(variant.productId);
     if (!product) throw new NotFoundException(VARIANT_NOT_FOUND);
+    const stocks = await this.movements.stocksForVariants(context, [
+      variant.id,
+    ]);
     return {
-      ...toProductVariantView(context, variant, product),
+      ...toProductVariantView(
+        context,
+        variant,
+        product,
+        stocks.get(variant.id) ?? 0,
+      ),
       productName: product.name,
     };
   }

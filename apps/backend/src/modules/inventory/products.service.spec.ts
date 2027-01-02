@@ -12,6 +12,7 @@ import { Product } from './product.entity';
 import { ProductsService } from './products.service';
 import { ProductVariantView } from './product-variant.view';
 import { ProductVariantsService } from './product-variants.service';
+import { InventoryMovementsService } from './inventory-movements.service';
 
 const BUSINESS = '11111111-1111-4111-8111-111111111111';
 const owner = { businessId: BUSINESS, role: BusinessRole.OWNER };
@@ -80,10 +81,14 @@ function setup() {
       ),
     ),
   };
+  const movements = {
+    recordWithManager: jest.fn().mockResolvedValue(undefined),
+  };
   const service = new ProductsService(
     products as unknown as Repository<Product>,
     categories as unknown as Repository<Category>,
     productVariants as unknown as ProductVariantsService,
+    movements as unknown as InventoryMovementsService,
     dataSource as unknown as DataSource,
   );
   return {
@@ -91,6 +96,7 @@ function setup() {
     variants,
     categories,
     productVariants,
+    movements,
     dataSource,
     service,
   };
@@ -138,7 +144,7 @@ describe('ProductsService', () => {
   it('quien no ve costos tampoco puede fijarlos', async () => {
     const { products, service } = setup();
     await expect(
-      service.create(employee, { name: 'X', price: 1, cost: 1 }),
+      service.create(employee, 'user', { name: 'X', price: 1, cost: 1 }),
     ).rejects.toBeInstanceOf(ForbiddenException);
     await expect(
       service.update(employee, 'p1', { cost: 5 }),
@@ -148,7 +154,7 @@ describe('ProductsService', () => {
 
   it('crea el producto y su variante Único en la misma transacción', async () => {
     const { products, variants, dataSource, service } = setup();
-    const created = await service.create(owner, {
+    const created = await service.create(owner, 'user', {
       name: 'Agua',
       price: 1000,
     });
@@ -177,6 +183,28 @@ describe('ProductsService', () => {
     expect(created.variants[0].effectivePrice).toBe(1000);
   });
 
+  it('registra el stock inicial junto con el producto y su variante', async () => {
+    const { movements, service, dataSource } = setup();
+    const created = await service.create(owner, 'user', {
+      name: 'Harina',
+      price: 2000,
+      initialStock: 8,
+    });
+    expect(movements.recordWithManager).toHaveBeenCalledWith(
+      expect.anything(),
+      owner,
+      'user',
+      {
+        variantId: 'v1',
+        type: 'INITIAL',
+        quantity: 8,
+      },
+    );
+    expect(dataSource.transaction).toHaveBeenCalledTimes(1);
+    expect(created.stock).toBe(8);
+    expect(created.variants[0].stock).toBe(8);
+  });
+
   it('devuelve el costo efectivo de variante solo con permiso', async () => {
     const { productVariants, service } = setup();
     const dates = { createdAt: new Date(), updatedAt: new Date() };
@@ -189,6 +217,7 @@ describe('ProductsService', () => {
       price: 3000,
       effectivePrice: 3000,
       effectiveCost: 1900,
+      stock: 0,
       minStock: 0,
       isActive: true,
       ...dates,
@@ -201,6 +230,7 @@ describe('ProductsService', () => {
       barcode: null,
       price: 3000,
       effectivePrice: 3000,
+      stock: 0,
       minStock: 0,
       isActive: true,
       ...dates,
@@ -221,7 +251,7 @@ describe('ProductsService', () => {
     const { variants, dataSource, service } = setup();
     variants.save.mockRejectedValue(new Error('fallo de variante'));
     await expect(
-      service.create(owner, { name: 'Agua', price: 1000 }),
+      service.create(owner, 'user', { name: 'Agua', price: 1000 }),
     ).rejects.toThrow('fallo de variante');
     expect(dataSource.transaction).toHaveBeenCalledTimes(1);
   });
@@ -229,7 +259,11 @@ describe('ProductsService', () => {
   it('rechaza una categoría que no es de este negocio', async () => {
     const { products, service } = setup();
     await expect(
-      service.create(owner, { name: 'X', price: 1, categoryId: 'ajena' }),
+      service.create(owner, 'user', {
+        name: 'X',
+        price: 1,
+        categoryId: 'ajena',
+      }),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(products.save).not.toHaveBeenCalled();
   });

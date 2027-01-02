@@ -7,6 +7,9 @@ import { CategoriesService } from './categories.service';
 import { Category } from './category.entity';
 import { Product } from './product.entity';
 import { ProductVariant } from './product-variant.entity';
+import { InventoryMovement } from './inventory-movement.entity';
+import { InventoryMovementsController } from './inventory-movements.controller';
+import { InventoryMovementsService } from './inventory-movements.service';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import {
@@ -20,14 +23,25 @@ import { ProductVariantsService } from './product-variants.service';
   imports: [
     AuthModule,
     BusinessesModule,
-    TypeOrmModule.forFeature([Category, Product, ProductVariant]),
+    TypeOrmModule.forFeature([
+      Category,
+      Product,
+      ProductVariant,
+      InventoryMovement,
+    ]),
   ],
   controllers: [
     CategoriesController,
     ProductsController,
     ProductVariantsController,
     VariantLookupController,
+    InventoryMovementsController,
   ],
-  providers: [CategoriesService, ProductsService, ProductVariantsService],
+  providers: [
+    CategoriesService,
+    ProductsService,
+    ProductVariantsService,
+    InventoryMovementsService,
+  ],
 })
 export class InventoryModule {}

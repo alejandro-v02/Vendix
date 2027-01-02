@@ -8,6 +8,7 @@ import { BusinessRole } from '../businesses/business-membership.entity';
 import { ProductVariant } from './product-variant.entity';
 import { Product } from './product.entity';
 import { ProductVariantsService } from './product-variants.service';
+import { InventoryMovementsService } from './inventory-movements.service';
 
 const BUSINESS = '11111111-1111-4111-8111-111111111111';
 const owner = { businessId: BUSINESS, role: BusinessRole.OWNER };
@@ -70,12 +71,17 @@ function setup() {
         run(manager),
     ),
   };
+  const movements = {
+    stocksForVariants: jest.fn().mockResolvedValue(new Map([['v1', 0]])),
+    recordWithManager: jest.fn().mockResolvedValue(undefined),
+  };
   const service = new ProductVariantsService(
     variants as unknown as Repository<ProductVariant>,
     products as unknown as Repository<Product>,
     dataSource as unknown as DataSource,
+    movements as unknown as InventoryMovementsService,
   );
-  return { variants, products, manager, dataSource, service };
+  return { variants, products, manager, dataSource, movements, service };
 }
 
 describe('ProductVariantsService', () => {
@@ -92,7 +98,7 @@ describe('ProductVariantsService', () => {
   });
 
   it('filtra variantes por negocio y agrupa en una consulta', async () => {
-    const { variants, service } = setup();
+    const { variants, movements, service } = setup();
     const result = await service.listForProducts(owner, [
       product(),
       product({ id: 'p2' }),
@@ -105,6 +111,7 @@ describe('ProductVariantsService', () => {
     ];
     expect(options.where.businessId).toBe(BUSINESS);
     expect(options.order).toEqual({ createdAt: 'ASC', id: 'ASC' });
+    expect(movements.stocksForVariants).toHaveBeenCalledTimes(1);
     expect(result.get('p1')).toHaveLength(1);
     expect(result.get('p2')).toEqual([]);
   });
@@ -112,7 +119,7 @@ describe('ProductVariantsService', () => {
   it('rechaza costo para quien no tiene costs.view', async () => {
     const { variants, service } = setup();
     await expect(
-      service.create(employee, 'p1', { name: 'S', cost: null }),
+      service.create(employee, 'user', 'p1', { name: 'S', cost: null }),
     ).rejects.toBeInstanceOf(ForbiddenException);
     expect(variants.save).not.toHaveBeenCalled();
   });
@@ -121,15 +128,37 @@ describe('ProductVariantsService', () => {
     const { variants, service } = setup();
     variants.save.mockRejectedValue(uniqueError());
     await expect(
-      service.create(owner, 'p1', { name: 'Grande', sku: 'CAMROJM' }),
+      service.create(owner, 'user', 'p1', {
+        name: 'Grande',
+        sku: 'CAMROJM',
+      }),
     ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('registra el stock inicial de una variante en la misma transacción', async () => {
+    const { movements, service } = setup();
+    const created = await service.create(owner, 'user', 'p1', {
+      name: 'Extra',
+      initialStock: 6,
+    });
+    expect(movements.recordWithManager).toHaveBeenCalledWith(
+      expect.anything(),
+      owner,
+      'user',
+      {
+        variantId: 'v1',
+        type: 'INITIAL',
+        quantity: 6,
+      },
+    );
+    expect(created.stock).toBe(6);
   });
 
   it('no muestra productos ajenos y bloquea la última variante', async () => {
     const foreign = setup();
     foreign.products.findOne.mockResolvedValue(null);
     await expect(
-      foreign.service.create(owner, 'ajeno', { name: 'S' }),
+      foreign.service.create(owner, 'user', 'ajeno', { name: 'S' }),
     ).rejects.toBeInstanceOf(NotFoundException);
 
     const last = setup();
