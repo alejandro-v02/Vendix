@@ -68,6 +68,18 @@ export class CreateProductDto {
   @Max(MAX_MONEY, { message: 'El costo es demasiado grande' })
   cost?: number;
 
+  @ApiPropertyOptional({
+    example: 10,
+    minimum: 0,
+    description: 'Crea un movimiento INITIAL si es mayor que cero',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'El stock inicial debe ser un número entero' })
+  @Min(0, { message: 'El stock inicial no puede ser negativo' })
+  @Max(2_147_483_647, { message: 'El stock inicial es demasiado grande' })
+  initialStock?: number;
+
   @ApiPropertyOptional({ default: true })
   @IsOptional()
   @IsBoolean({ message: 'El estado debe ser verdadero o falso' })
