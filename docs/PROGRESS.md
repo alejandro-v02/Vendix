@@ -164,6 +164,15 @@ Infraestructura funcionando: monorepo, Docker con PostgreSQL, migraciones, API c
 - Probado: 103 unitarias en 19 suites, 125 e2e en 17 suites, lint de `src` y `test` (excluyendo migraciones), `tsc --noEmit` y build del backend, todo en verde.
 - Día 2 cerrado. Los 11 commits de implementación tienen únicamente la autoría de la persona propietaria del repositorio.
 
+## Semana 4, día 3
+
+- Libro de movimientos inmutables con migración, índice por negocio/variante/fecha y restricciones de base de datos para signos, cantidad no nula y motivo de ajuste.
+- Servicio transaccional: bloquea producto y variante, calcula el saldo desde los movimientos y rechaza con 409 cualquier salida que lo deje negativo. Entradas iniciales de productos y variantes se registran en la misma transacción de creación.
+- `stock` se calcula como suma de movimientos para variantes, productos, listados y endpoint paginado de existencias; el total de existencias de una página usa una agregación agrupada, no una consulta por variante.
+- API de registro, historial paginado y existencias; costo unitario solo con `costs.view`, historial con nombre del producto, variante y persona que lo registró. Se añadieron pruebas de signos, validación, movimientos, concurrencia, permisos, Swagger y aislamiento entre dos negocios.
+- Probado: 122 pruebas unitarias en 23 suites y 134 e2e en 19 suites; lint de `src` y `test` (excluyendo migraciones), `tsc --noEmit` y build del backend, todo en verde. La migración aplicó, revirtió y reaplicó correctamente.
+- Día 3 cerrado en 12 commits de implementación, todos con autoría exclusiva de la persona propietaria del repositorio.
+
 ## Pendiente para la Fase 2
 
 - Despliegue y backups (Fase 7).

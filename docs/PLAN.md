@@ -44,7 +44,7 @@
 |---|---|---|
 | 1 | Categorías y productos en la API | Hecho |
 | 2 | Variantes, SKU y código de barras únicos, costos con permiso | Hecho |
-| 3 | Movimientos de inventario: el stock es la suma de movimientos | Pendiente |
+| 3 | Movimientos de inventario: el stock es la suma de movimientos | Hecho |
 | 4 | Alertas de stock bajo y búsqueda con filtros en el servidor | Pendiente |
 | 5 | Inventario en el frontend con la API real | Pendiente |
 | 6 | Crear y editar productos y movimientos desde el panel | Pendiente |

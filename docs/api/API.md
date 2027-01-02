@@ -163,13 +163,13 @@ Mismos permisos: ver con `inventory.view`, crear, editar y borrar con `inventory
 |---|---|
 | `GET ?page&limit&search&categoryId&active` | Página de productos ordenados por nombre: `{ items, total, page, limit, pages }`. `limit` va de 1 a 50 (12 por defecto); `search` busca en el nombre; `active=true\|false` filtra por estado. |
 | `GET /:id` | Un producto. |
-| `POST` | `{ name, price, description?, categoryId?, cost?, isActive? }`. `price` y `cost` son números ≥ 0 con hasta 2 decimales. Crea en la misma transacción una variante `Único`; la respuesta incluye `variants`. 400 si la categoría no existe en el negocio. |
+| `POST` | `{ name, price, description?, categoryId?, cost?, isActive?, initialStock? }`. `price` y `cost` son números ≥ 0 con hasta 2 decimales; `initialStock` es entero ≥ 0 y, si es mayor que cero, crea un movimiento `INITIAL`. Crea en la misma transacción una variante `Único`; la respuesta incluye `variants` y `stock`. 400 si la categoría no existe en el negocio. |
 | `PATCH /:id` | Cambia solo los campos enviados; `categoryId: null` quita la categoría. |
 | `DELETE /:id` | Borrado lógico (204). |
 
 El **costo** es sensible: `cost` solo aparece en las respuestas para quien tiene `costs.view` (MANAGER, ADMIN y OWNER), y enviarlo sin ese permiso responde 403. Un id de otro negocio responde 404, igual que uno que no existe.
 
-Los listados y el detalle de productos incluyen sus variantes en `variants`. Cada una informa `id`, `productId`, `name`, `sku`, `barcode`, `price`, `effectivePrice`, `minStock` e `isActive`; `effectivePrice` es el precio propio o, si es nulo, el del producto. `effectiveCost` solo aparece con `costs.view` y usa la misma regla de herencia.
+Los listados y el detalle de productos incluyen sus variantes en `variants`. Cada una informa `id`, `productId`, `name`, `sku`, `barcode`, `price`, `effectivePrice`, `stock`, `minStock` e `isActive`; `effectivePrice` es el precio propio o, si es nulo, el del producto. `stock` es la suma de sus movimientos. El producto también devuelve `stock`, la suma de sus variantes. `effectiveCost` solo aparece con `costs.view` y usa la misma regla de herencia.
 
 ## Variantes (`/api/products/:productId/variants`)
 
@@ -178,12 +178,24 @@ Requieren sesión y `X-Business-Id`. Listar requiere `inventory.view`; crear, ed
 | Ruta | Qué hace |
 |---|---|
 | `GET /api/products/:productId/variants` | Lista las variantes del producto, ordenadas por creación. Un producto ajeno o inexistente responde 404. |
-| `POST /api/products/:productId/variants` | Crea `{ name, sku?, barcode?, price?, cost?, minStock?, isActive? }`. Nombre hasta 100 caracteres, SKU hasta 60, código de barras hasta 64; precios y costos admiten hasta 2 decimales, y `minStock` es entero ≥ 0. |
+| `POST /api/products/:productId/variants` | Crea `{ name, sku?, barcode?, price?, cost?, minStock?, isActive?, initialStock? }`. Nombre hasta 100 caracteres, SKU hasta 60, código de barras hasta 64; precios y costos admiten hasta 2 decimales, y `minStock` e `initialStock` son enteros ≥ 0. Si `initialStock` es mayor que cero se registra un movimiento `INITIAL` en la misma transacción. |
 | `PATCH /api/products/:productId/variants/:id` | Cambia solo los campos enviados. Enviar `price: null`, `cost: null`, `sku: null` o `barcode: null` elimina el valor propio; precio y costo vuelven a heredarse cuando corresponda. |
 | `DELETE /api/products/:productId/variants/:id` | Borrado lógico (204). Responde 409 si es la última variante del producto. |
 | `GET /api/variants/lookup?code=` | Busca el SKU o código de barras exactos dentro del negocio activo. Para SKU se quitan espacios y no se distinguen mayúsculas; 404 si no existe. |
 
-El SKU se guarda en mayúsculas y sin espacios. SKU y código de barras son únicos por negocio entre variantes no borradas, pero pueden repetirse en negocios distintos. Un duplicado en el mismo negocio responde 409. En la respuesta de lookup también viene `productName`. El costo efectivo nunca se entrega ni se puede cambiar sin `costs.view`; intentarlo responde 403.
+El SKU se guarda en mayúsculas y sin espacios. SKU y código de barras son únicos por negocio entre variantes no borradas, pero pueden repetirse en negocios distintos. Un duplicado en el mismo negocio responde 409. En la respuesta de lookup también viene `productName` y el stock actual. El costo efectivo nunca se entrega ni se puede cambiar sin `costs.view`; intentarlo responde 403.
+
+## Movimientos y stock (`/api/inventory`)
+
+Las rutas requieren sesión y `X-Business-Id`. Crear movimientos requiere `inventory.manage`; consultar historial y existencias requiere `inventory.view`.
+
+| Ruta | Qué hace |
+|---|---|
+| `POST /api/inventory/movements` | `{ variantId, type, quantity, unitCost?, reason? }`. Registra y devuelve el movimiento con el stock resultante. |
+| `GET /api/inventory/movements?variantId&type&page&limit` | Historial paginado, más reciente primero; incluye producto, variante, usuario creador y stock actual. `limit` va de 1 a 50 (12 por defecto). |
+| `GET /api/inventory/stock?page&limit&search` | Variantes paginadas con producto, SKU, código de barras y stock actual; `search` busca en producto, variante y códigos. |
+
+El stock no se guarda como una columna: es la suma de `quantity` de los movimientos de la variante. `quantity` es entero con signo y nunca cero: `INITIAL`, `PURCHASE` y `RETURN` solo aceptan cantidades positivas; `SALE`, negativas; `ADJUSTMENT`, cualquiera de los dos signos y una `reason` obligatoria. Una salida que dejaría el stock negativo responde 409. Cada registro bloquea la variante dentro de una transacción, por lo que las salidas concurrentes no pueden vender la misma última unidad. Los movimientos no se editan ni borran; un error se corrige con otro ajuste. `unitCost` solo aparece y se puede enviar con `costs.view`; sin ese permiso enviarlo responde 403.
 
 ## Permisos
 
